@@ -12,6 +12,7 @@ import {
   GradientRing,
   ScrollReveal,
 } from "dara-ui";
+import { CourseLogo } from "@/components/CourseLogo";
 import { Section } from "@/components/Section";
 import type { Course } from "@/config/courses";
 import { courseText } from "@/content/courses";
@@ -41,16 +42,7 @@ export function CourseHeader({ course }: { course: Course }) {
 
         <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:gap-8">
           <ScrollReveal animation="zoom-in">
-            <span
-              dir="ltr"
-              className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[var(--radius-lg)] font-mono text-3xl font-bold text-white"
-              style={{
-                background: `linear-gradient(135deg, ${course.colors[0]}, ${course.colors[1]})`,
-                boxShadow: `0 0 48px ${course.colors[0]}66`,
-              }}
-            >
-              {course.glyph}
-            </span>
+            <CourseLogo course={course} size="lg" />
           </ScrollReveal>
 
           <ScrollReveal animation="fade-up" delay={80}>

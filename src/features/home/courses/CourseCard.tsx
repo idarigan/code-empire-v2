@@ -6,6 +6,7 @@
 
 import { useNavigate } from "react-router-dom";
 import { Badge, Button, Card, ChevronLeftIcon, Progress } from "dara-ui";
+import { CourseLogo } from "@/components/CourseLogo";
 import type { Course } from "@/config/courses";
 import { courseText } from "@/content/courses";
 import { coursesSection } from "@/content/home";
@@ -14,12 +15,6 @@ import { formatNumber, formatPrice } from "@/lib/format";
 // ============================================
 // Config
 // ============================================
-
-const glows = {
-  web: "primary",
-  software: "secondary",
-  game: "accent",
-} as const;
 
 interface Status {
   variant: "danger" | "warning" | "success";
@@ -33,6 +28,7 @@ export function CourseCard({ course }: { course: Course }) {
 
   if (!text) return null;
 
+  const open = () => navigate(`/courses/${course.slug}`);
   const remaining = course.capacity - course.enrolled;
   const isFull = remaining <= 0;
   const isAlmost = !isFull && remaining <= 5;
@@ -46,22 +42,19 @@ export function CourseCard({ course }: { course: Course }) {
 
   return (
     <Card
-      glow={glows[course.category]}
+      glow="primary"
       float
-      className="flex h-full flex-col gap-5"
+      role="link"
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") open();
+      }}
+      className="flex h-full cursor-pointer flex-col gap-5"
     >
       {/* ---------- Head ---------- */}
       <div className="flex items-start justify-between gap-3">
-        <span
-          dir="ltr"
-          className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-md)] font-mono text-lg font-bold text-white"
-          style={{
-            background: `linear-gradient(135deg, ${course.colors[0]}, ${course.colors[1]})`,
-            boxShadow: `0 0 32px ${course.colors[0]}55`,
-          }}
-        >
-          {course.glyph}
-        </span>
+        <CourseLogo course={course} />
 
         <Badge variant={status.variant} size="sm" glow>
           {status.label}
@@ -108,8 +101,8 @@ export function CourseCard({ course }: { course: Course }) {
         <Button
           size="sm"
           variant="primary"
+          tabIndex={-1}
           rightIcon={<ChevronLeftIcon className="h-4 w-4" />}
-          onClick={() => navigate(`/courses/${course.slug}`)}
         >
           {card.view}
         </Button>
