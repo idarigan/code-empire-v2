@@ -60,7 +60,7 @@ export const courseText: Record<string, CourseText> = {
     prerequisite: "بدون پیش‌نیاز",
   },
   unity: {
-    title: "یونیتی 6",
+    title: "یونی티 6",
     summary: "ساخت بازی با موتور بازی‌سازی Unity 6",
     prerequisite: "بدون پیش‌نیاز",
   },
