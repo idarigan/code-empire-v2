@@ -1,51 +1,31 @@
+/**
+ * Code Empire - Blog config
+ */
+
 // ============================================
-// Hero
+// Paging
 // ============================================
 
-export const blogHero = {
-  metaTitle: "مجله",
-  eyebrow: "مجله",
-  title: "مجله‌ی امپراتوری",
-  subtitle:
-    "مقاله‌هایی برای شروع، ادامه و حرفه‌ای شدن در برنامه‌نویسی، وب و بازی‌سازی.",
+export const BLOG_PAGE_SIZE = 9;
+
+// ============================================
+// Category tones
+// ============================================
+
+export type Tone = "primary" | "secondary" | "accent";
+
+const categoryTones: Record<string, Tone> = {
+  برنامه‌نویسی: "primary",
+  امپراتوری: "secondary",
+  "بازی ویدئویی": "accent",
+  تکنولوژی: "accent",
+  عمومی: "secondary",
 };
 
-// ============================================
-// List
-// ============================================
+export const getCategoryTone = (category: string): Tone =>
+  categoryTones[category] ?? "primary";
 
-export const blogList = {
-  searchLabel: "جستجو",
-  searchPlaceholder: "جستجو در عنوان، متن و برچسب‌ها...",
-  all: "همه",
-  loadMore: "نمایش مقاله‌های بیشتر",
-  count: (value: number) => `${value} مقاله`,
-  readTime: (minutes: number) => `${minutes} دقیقه مطالعه`,
-  readMore: "ادامه مطلب",
-  empty: {
-    title: "مقاله‌ای پیدا نشد",
-    text: "عبارت دیگری را جستجو کن یا دسته‌بندی را تغییر بده.",
-    reset: "پاک کردن فیلترها",
-  },
-};
-
-// ============================================
-// Article page
-// ============================================
-
-export const articlePage = {
-  back: "بازگشت به مجله",
-  readTime: (minutes: number) => `${minutes} دقیقه مطالعه`,
-  share: "کپی پیوند",
-  copied: "پیوند کپی شد",
-  copyFailed: "کپی انجام نشد",
-  tags: "برچسب‌ها",
-  faqTitle: "پرسش‌های متداول",
-  relatedEyebrow: "ادامه مطالعه",
-  relatedTitle: "مقاله‌های مرتبط",
-  notFound: {
-    title: "این مقاله پیدا نشد",
-    text: "ممکن است پیوند اشتباه باشد یا مقاله جابه‌جا شده باشد.",
-    action: "بازگشت به مجله",
-  },
-};
+export const getBadgeVariant = (
+  tone: Tone,
+): "primary" | "secondary" | "warning" =>
+  tone === "accent" ? "warning" : tone;
