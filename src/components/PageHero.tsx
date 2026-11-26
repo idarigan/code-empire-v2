@@ -21,7 +21,7 @@ export function PageHero({
   children,
 }: PageHeroProps) {
   return (
-    <section className="relative isolate overflow-hidden pb-6 pt-14 md:pb-10 md:pt-24">
+    <section className="relative isolate overflow-hidden pb-6 pt-14 md:pb-16 md:pt-24">
       <GradientRing size={420} blur={110} opacity={0.22} />
 
       <div className="mx-auto flex w-full max-w-4xl flex-col items-center gap-5 px-5 text-center md:px-10">

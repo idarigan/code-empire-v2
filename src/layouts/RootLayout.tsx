@@ -19,7 +19,7 @@ export function RootLayout() {
       <ScrollToTop />
       <SiteNavbar />
 
-      <main className="relative z-10 flex-1 pt-20">
+      <main className="relative z-10 flex-1">
         <Outlet />
       </main>
 
