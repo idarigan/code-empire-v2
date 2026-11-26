@@ -8,13 +8,13 @@ import { useNavigate } from "react-router-dom";
 import { Button, ChevronLeftIcon, ScrollReveal } from "dara-ui";
 import { Section } from "@/components/Section";
 import { SectionHeader } from "@/components/SectionHeader";
-import { featuredArticles } from "@/content/articles";
 import { magazine } from "@/content/home";
+import { getMagazineArticles } from "@/lib/articles";
 import { ArticleCard } from "./ArticleCard";
 
 export function Magazine() {
   const navigate = useNavigate();
-  const [lead, ...rest] = featuredArticles;
+  const [lead, ...rest] = getMagazineArticles();
 
   return (
     <Section id="magazine">

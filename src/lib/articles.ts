@@ -27,6 +27,11 @@ export const getRelated = (article: Article, count = 3): Article[] =>
 export const getCategories = (): string[] =>
   Array.from(new Set(allArticles.map((article) => article.category)));
 
+export const getMagazineArticles = (count = 3): Article[] =>
+  [...allArticles]
+    .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)))
+    .slice(0, count);
+
 // ============================================
 // Filter
 // ============================================
