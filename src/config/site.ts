@@ -17,7 +17,7 @@ export const siteMeta = {
 
 export const siteStats = {
   mentors: 30,
-  students: 800,
+  students: 1200,
   trainingKiloHours: 100,
   consultationHours: 300,
 };
