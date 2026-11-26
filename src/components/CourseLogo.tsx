@@ -12,18 +12,21 @@ import { cn } from "@/lib/cn";
 // Logos
 // ============================================
 
-const files = import.meta.glob("../assets/logos/*.{svg,png,webp}", {
-  eager: true,
-  query: "?url",
-  import: "default",
-}) as Record<string, string>;
+const files = import.meta.glob(
+  "../assets/images/courses/*-logo.{svg,png,webp}",
+  {
+    eager: true,
+    query: "?url",
+    import: "default",
+  },
+) as Record<string, string>;
 
 const logos: Record<string, string> = Object.fromEntries(
   Object.entries(files).map(([path, url]) => [
     path
       .split("/")
       .pop()!
-      .replace(/\.\w+$/, ""),
+      .replace(/-logo\.\w+$/, ""),
     url,
   ]),
 );
