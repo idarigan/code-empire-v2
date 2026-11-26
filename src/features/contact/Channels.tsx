@@ -4,8 +4,9 @@
  * Phone, email, Telegram and working hours at a glance.
  */
 
+import type { ReactNode } from "react";
 import { Button, ClockIcon, MailIcon } from "dara-ui";
-import { PhoneIcon, SendIcon } from "@/components/icons";
+import { PhoneIcon, SendIcon, SimCardIcon } from "@/components/icons";
 import { contactInfo } from "@/config/site";
 import { channels } from "@/content/contact";
 import { ChannelCard } from "./ChannelCard";
@@ -15,22 +16,23 @@ import { CopyButton } from "./CopyButton";
 // Value
 // ============================================
 
-function Value({
-  children,
-  muted = false,
-}: {
+interface ValueProps {
   children: string;
   muted?: boolean;
-}) {
+  icon?: ReactNode;
+}
+
+function Value({ children, muted = false, icon }: ValueProps) {
   return (
     <span
       dir="ltr"
       className={
         muted
-          ? "inline-block font-mono text-sm text-[var(--color-text-tertiary)]"
-          : "inline-block font-mono text-base font-semibold text-[var(--color-text-primary)]"
+          ? "inline-flex items-center gap-2 font-mono text-sm text-[var(--color-text-tertiary)]"
+          : "inline-flex items-center gap-2 font-mono text-base font-semibold text-[var(--color-text-primary)]"
       }
     >
+      {icon}
       {children}
     </span>
   );
@@ -57,8 +59,12 @@ export function Channels() {
           </>
         }
       >
-        <Value>{contactInfo.phone}</Value>
-        <Value muted>{contactInfo.phoneAlt}</Value>
+        <Value icon={<PhoneIcon className="h-4 w-4" />}>
+          {contactInfo.phone}
+        </Value>
+        <Value muted icon={<SimCardIcon className="h-4 w-4" />}>
+          {contactInfo.phoneAlt}
+        </Value>
       </ChannelCard>
 
       <ChannelCard

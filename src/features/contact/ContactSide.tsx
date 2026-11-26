@@ -16,7 +16,7 @@ import {
 import { MapPinIcon, SendIcon } from "@/components/icons";
 import { contactInfo, socialLinks } from "@/config/site";
 import { side } from "@/content/contact";
-import { buildMapsUrl } from "@/lib/contact";
+import { buildMapsEmbedUrl, buildMapsUrl } from "@/lib/contact";
 
 // ============================================
 // Config
@@ -41,28 +41,16 @@ const socials = [
 
 function LocationCard() {
   return (
-    <Card glow="secondary" className="flex flex-col gap-4">
-      <div
-        aria-hidden="true"
-        className="relative h-36 overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border-secondary)] bg-[var(--color-bg-tertiary)]/60"
-        style={{
-          backgroundImage:
-            "linear-gradient(var(--color-border-secondary) 1px, transparent 1px), linear-gradient(90deg, var(--color-border-secondary) 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
-        }}
-      >
-        <span className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2">
-          <span className="absolute inset-0 rounded-full bg-[var(--color-primary)] opacity-40 motion-safe:animate-ping" />
-          <span
-            className="relative flex h-10 w-10 items-center justify-center rounded-full text-white"
-            style={{
-              background: "var(--gradient-primary)",
-              boxShadow: "var(--shadow-glow-primary)",
-            }}
-          >
-            <MapPinIcon className="h-5 w-5" />
-          </span>
-        </span>
+    <Card glow="primary" className="flex flex-col gap-4">
+      <div className="h-48 overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border-secondary)] bg-[var(--color-bg-tertiary)]/60">
+        <iframe
+          title={side.location.mapTitle}
+          src={buildMapsEmbedUrl(contactInfo.address)}
+          loading="lazy"
+          allowFullScreen
+          referrerPolicy="no-referrer-when-downgrade"
+          className="h-full w-full border-0"
+        />
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -96,7 +84,7 @@ function LocationCard() {
 
 function SocialCard() {
   return (
-    <Card glow="accent" className="flex flex-col gap-4">
+    <Card glow="primary" className="flex flex-col gap-4">
       <h3 className="font-heading text-base font-bold text-[var(--color-text-primary)]">
         {side.social.title}
       </h3>

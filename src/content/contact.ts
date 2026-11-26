@@ -54,6 +54,14 @@ export const form = {
       { value: "email", label: "ایمیل" },
     ],
   },
+  review: {
+    title: "بررسی و تایید پیام",
+    subtitle: "اطلاعات را مرور کن و اگر درست بود تایید را بزن.",
+    fullName: "نام و نام خانوادگی",
+    replyLabel: "روش پاسخ",
+    edit: "ویرایش",
+    confirm: "تایید و ارسال",
+  },
   submit: "ارسال پیام",
   success: "پیام آماده‌ی ارسال شد؛ برنامه‌ی ایمیل شما باز می‌شود.",
   mailHeading: "پیام جدید از فرم تماس",
@@ -74,6 +82,7 @@ export const side = {
   location: {
     title: "آدرس دفتر",
     directions: "مسیریابی",
+    mapTitle: "نقشه موقعیت دفتر",
   },
   social: {
     title: "ما را دنبال کن",
