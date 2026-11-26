@@ -34,6 +34,8 @@ export const coursePage = {
   back: "بازگشت به دوره‌ها",
   overviewTitle: "درباره‌ی این دوره",
   outcomesTitle: "چه چیزی یاد می‌گیری؟",
+  faqTitle: "پرسش‌های متداول",
+  faqEyebrow: "سوالات",
   priceLabel: "هزینه‌ی دوره",
   capacityLabel: "ظرفیت",
   remaining: (value: number) => `${value} جای خالی`,
