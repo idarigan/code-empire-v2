@@ -5,9 +5,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import type { CSSProperties } from "react";
-import { Button, Card, ScrollReveal } from "dara-ui";
-import { SearchField } from "@/components/SearchField";
+import { Button, Card, Input, ScrollReveal } from "dara-ui";
 import { BLOG_PAGE_SIZE } from "@/config/blog";
 import { blogList } from "@/content/blog";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -40,7 +38,8 @@ export function BlogList() {
       {/* ---------- Filters ---------- */}
       <ScrollReveal animation="fade-up">
         <div className="flex flex-col gap-5">
-          <SearchField
+          <Input
+            fullWidth
             label={blogList.searchLabel}
             placeholder={blogList.searchPlaceholder}
             value={query}
@@ -78,20 +77,16 @@ export function BlogList() {
       {/* ---------- Grid ---------- */}
       {results.length > 0 ? (
         <>
-          <div
-            key={`${debouncedQuery}|${category}`}
-            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-          >
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {results.slice(0, visible).map((article, i) => (
-              <div
+              <ScrollReveal
                 key={article.slug}
-                className="reveal-item h-full"
-                style={
-                  { "--reveal-delay": `${(i % 3) * 70}ms` } as CSSProperties
-                }
+                animation="fade-up"
+                delay={(i % 3) * 80}
+                className="h-full"
               >
                 <BlogCard article={article} />
-              </div>
+              </ScrollReveal>
             ))}
           </div>
 
@@ -107,22 +102,20 @@ export function BlogList() {
           )}
         </>
       ) : (
-        <div key="empty" className="reveal-item">
-          <Card
-            variant="outline"
-            className="flex flex-col items-center gap-3 py-12 text-center"
-          >
-            <h3 className="font-heading text-xl font-bold text-[var(--color-text-primary)]">
-              {blogList.empty.title}
-            </h3>
-            <p className="text-sm text-[var(--color-text-secondary)]">
-              {blogList.empty.text}
-            </p>
-            <Button variant="primary" size="sm" onClick={reset}>
-              {blogList.empty.reset}
-            </Button>
-          </Card>
-        </div>
+        <Card
+          variant="outline"
+          className="flex flex-col items-center gap-3 py-12 text-center"
+        >
+          <h3 className="font-heading text-xl font-bold text-[var(--color-text-primary)]">
+            {blogList.empty.title}
+          </h3>
+          <p className="text-sm text-[var(--color-text-secondary)]">
+            {blogList.empty.text}
+          </p>
+          <Button variant="primary" size="sm" onClick={reset}>
+            {blogList.empty.reset}
+          </Button>
+        </Card>
       )}
     </div>
   );

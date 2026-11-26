@@ -5,9 +5,7 @@
  */
 
 import { useMemo, useState } from "react";
-import type { CSSProperties } from "react";
-import { Button, Card, ScrollReveal } from "dara-ui";
-import { SearchField } from "@/components/SearchField";
+import { Button, Card, Input, ScrollReveal } from "dara-ui";
 import type { CourseCategory } from "@/config/courses";
 import { coursesList } from "@/content/coursesPage";
 import { coursesSection } from "@/content/home";
@@ -37,7 +35,8 @@ export function CourseList() {
       {/* ---------- Filters ---------- */}
       <ScrollReveal animation="fade-up">
         <div className="flex flex-col gap-5">
-          <SearchField
+          <Input
+            fullWidth
             label={coursesList.searchLabel}
             placeholder={coursesList.searchPlaceholder}
             value={query}
@@ -74,37 +73,33 @@ export function CourseList() {
 
       {/* ---------- Grid ---------- */}
       {results.length > 0 ? (
-        <div
-          key={`${debouncedQuery}|${category}`}
-          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-        >
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((course, i) => (
-            <div
+            <ScrollReveal
               key={course.slug}
-              className="reveal-item h-full"
-              style={{ "--reveal-delay": `${(i % 3) * 70}ms` } as CSSProperties}
+              animation="fade-up"
+              delay={(i % 3) * 80}
+              className="h-full"
             >
               <CourseCard course={course} />
-            </div>
+            </ScrollReveal>
           ))}
         </div>
       ) : (
-        <div key="empty" className="reveal-item">
-          <Card
-            variant="outline"
-            className="flex flex-col items-center gap-3 py-12 text-center"
-          >
-            <h3 className="font-heading text-xl font-bold text-[var(--color-text-primary)]">
-              {coursesList.empty.title}
-            </h3>
-            <p className="text-sm text-[var(--color-text-secondary)]">
-              {coursesList.empty.text}
-            </p>
-            <Button variant="primary" size="sm" onClick={reset}>
-              {coursesList.empty.reset}
-            </Button>
-          </Card>
-        </div>
+        <Card
+          variant="outline"
+          className="flex flex-col items-center gap-3 py-12 text-center"
+        >
+          <h3 className="font-heading text-xl font-bold text-[var(--color-text-primary)]">
+            {coursesList.empty.title}
+          </h3>
+          <p className="text-sm text-[var(--color-text-secondary)]">
+            {coursesList.empty.text}
+          </p>
+          <Button variant="primary" size="sm" onClick={reset}>
+            {coursesList.empty.reset}
+          </Button>
+        </Card>
       )}
     </div>
   );
