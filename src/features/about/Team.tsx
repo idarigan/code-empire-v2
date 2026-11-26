@@ -36,7 +36,7 @@ export function Team() {
                 </span>
               }
               traits={member.traits}
-              glow={member.glow}
+              glow="primary"
               className="h-full"
             />
           </ScrollReveal>

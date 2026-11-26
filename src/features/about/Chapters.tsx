@@ -43,7 +43,7 @@ interface ChapterVisualProps {
 function ChapterVisual({ index, variant, icon: Icon }: ChapterVisualProps) {
   return (
     <Card
-      glow={variant}
+      glow="primary"
       padding="none"
       radius="large"
       className="relative isolate aspect-[4/3] overflow-hidden"
@@ -81,7 +81,7 @@ function ChapterVisual({ index, variant, icon: Icon }: ChapterVisualProps) {
         className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-white"
         style={{
           background: `var(--color-${variant}-solid)`,
-          boxShadow: `var(--shadow-glow-${variant})`,
+          boxShadow: "var(--shadow-glow-primary)",
         }}
       >
         <Icon className="h-9 w-9" />

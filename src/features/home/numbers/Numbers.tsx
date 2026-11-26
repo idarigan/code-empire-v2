@@ -79,7 +79,7 @@ function NumberTile({
   return (
     <div ref={ref} className="h-full">
       <ScrollReveal animation="zoom-in" delay={delay} className="h-full">
-        <Card glow={variant} float className="flex h-full flex-col gap-5">
+        <Card glow="primary" float className="flex h-full flex-col gap-5">
           <span
             className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)]"
             style={{
@@ -126,7 +126,7 @@ export function Numbers() {
         align="center"
       />
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
         {stats.map((stat, i) => (
           <NumberTile
             key={stat.id}

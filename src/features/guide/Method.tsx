@@ -49,7 +49,7 @@ export function Method() {
               delay={i * 80}
               className="h-full"
             >
-              <Card glow={item.variant} float className="relative h-full">
+              <Card glow="primary" float className="relative h-full">
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-3 end-5 select-none font-heading text-8xl font-bold text-[var(--color-text-primary)] opacity-[0.05]"

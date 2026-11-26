@@ -19,7 +19,7 @@ export function BlogCard({ article }: { article: Article }) {
 
   return (
     <Card
-      glow={tone}
+      glow="primary"
       float
       padding="none"
       role="link"

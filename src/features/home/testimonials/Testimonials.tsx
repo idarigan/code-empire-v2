@@ -9,8 +9,6 @@ import { Section } from "@/components/Section";
 import { SectionHeader } from "@/components/SectionHeader";
 import { testimonials } from "@/content/home";
 
-const glows = ["primary", "secondary", "accent", "primary"] as const;
-
 export function Testimonials() {
   return (
     <Section id="testimonials" className="bg-[var(--color-bg-secondary)]/30">
@@ -28,7 +26,7 @@ export function Testimonials() {
             delay={i * 80}
             className="h-full"
           >
-            <Card glow={glows[i % glows.length]} className="relative h-full">
+            <Card glow="primary" className="relative h-full">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-2 end-6 select-none font-heading text-8xl text-[var(--color-primary)] opacity-20"

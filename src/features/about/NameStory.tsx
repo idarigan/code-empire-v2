@@ -12,14 +12,10 @@ import { nameStory } from "@/content/about";
 export function NameStory() {
   const [first, second] = nameStory.words;
 
-  const renderWord = (
-    word: typeof first,
-    glow: "primary" | "secondary",
-    delay: number,
-  ) => (
+  const renderWord = (word: typeof first, delay: number) => (
     <ScrollReveal animation="fade-up" delay={delay} className="h-full">
       <Card
-        glow={glow}
+        glow="primary"
         float
         className="flex h-full flex-col items-start gap-4"
       >
@@ -49,7 +45,7 @@ export function NameStory() {
       />
 
       <div className="grid items-stretch gap-5 md:grid-cols-[1fr_auto_1fr]">
-        {renderWord(first, "primary", 0)}
+        {renderWord(first, 0)}
 
         <span
           aria-hidden="true"
@@ -58,7 +54,7 @@ export function NameStory() {
           +
         </span>
 
-        {renderWord(second, "secondary", 120)}
+        {renderWord(second, 120)}
       </div>
 
       <ScrollReveal animation="fade-up" delay={200}>

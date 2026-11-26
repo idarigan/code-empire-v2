@@ -16,7 +16,7 @@ export function Help() {
     <Section id="help">
       <ScrollReveal animation="zoom-in">
         <Card
-          glow="secondary"
+          glow="primary"
           radius="large"
           className="mx-auto flex max-w-4xl flex-col items-center gap-4 py-10 text-center md:flex-row md:justify-between md:text-start"
         >

@@ -32,7 +32,7 @@ const icons: Record<string, ComponentType<{ className?: string }>> = {
   support: StarIcon,
 };
 
-const glows = [
+const tones = [
   "primary",
   "secondary",
   "accent",
@@ -59,7 +59,7 @@ export function Activities() {
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
         {activities.items.map((item, i) => {
           const Icon = icons[item.id];
-          const glow = glows[i];
+          const tone = tones[i];
 
           return (
             <ScrollReveal
@@ -68,7 +68,7 @@ export function Activities() {
               delay={i * 70}
               className={cn("h-full", spans[i])}
             >
-              <Card glow={glow} float className="relative h-full">
+              <Card glow="primary" float className="relative h-full">
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-3 end-5 select-none font-heading text-8xl font-bold text-[var(--color-text-primary)] opacity-[0.05]"
@@ -80,8 +80,8 @@ export function Activities() {
                   <span
                     className="flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)]"
                     style={{
-                      background: `var(--color-${glow}-light)`,
-                      color: `var(--color-${glow})`,
+                      background: `var(--color-${tone}-light)`,
+                      color: `var(--color-${tone})`,
                     }}
                   >
                     <Icon className="h-5 w-5" />

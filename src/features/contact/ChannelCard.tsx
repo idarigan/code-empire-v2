@@ -27,7 +27,7 @@ export function ChannelCard({
   return (
     <ScrollReveal animation="fade-up" delay={delay} className="h-full">
       <Card
-        glow={glow}
+        glow="primary"
         float
         className="flex h-full flex-col items-start gap-4"
       >

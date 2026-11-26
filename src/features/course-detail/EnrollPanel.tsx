@@ -12,7 +12,7 @@ import type { Course } from "@/config/courses";
 import { coursePage } from "@/content/coursesPage";
 import { coursesSection, journey } from "@/content/home";
 import { formatNumber, formatPrice } from "@/lib/format";
-import { courseTones, getCapacity } from "@/lib/courses";
+import { getCapacity } from "@/lib/courses";
 import type { CapacityState } from "@/lib/courses";
 
 // ============================================
@@ -35,11 +35,7 @@ export function EnrollPanel({ course }: { course: Course }) {
 
   return (
     <ScrollReveal animation="fade-up" delay={80}>
-      <Card
-        glow={courseTones[course.category]}
-        padding="lg"
-        className="flex flex-col gap-6"
-      >
+      <Card glow="primary" padding="lg" className="flex flex-col gap-6">
         {/* ---------- Price ---------- */}
         <div className="flex flex-col gap-1">
           <span className="text-xs text-[var(--color-text-tertiary)]">

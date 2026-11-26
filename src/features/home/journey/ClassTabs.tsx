@@ -59,7 +59,7 @@ export function ClassTabs() {
     <Tabs
       items={tabs}
       defaultValue={journey.classes[0].id}
-      glowColor="secondary"
+      glowColor="primary"
     />
   );
 }

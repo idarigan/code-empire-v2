@@ -46,7 +46,7 @@ export function Pillars() {
         subtitle={pillars.subtitle}
       />
 
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+      <div className="grid gap-5 md:grid-cols-4 lg:grid-cols-6">
         {pillars.items.map((item, i) => {
           const Icon = icons[item.id as keyof typeof icons];
           const badgeVariant =
@@ -59,7 +59,7 @@ export function Pillars() {
               delay={i * 80}
               className={cn("h-full", spans[i])}
             >
-              <Card glow={item.variant} float className="relative h-full">
+              <Card glow="primary" float className="relative h-full">
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-3 end-5 select-none font-heading text-8xl font-bold text-[var(--color-text-primary)] opacity-[0.05]"

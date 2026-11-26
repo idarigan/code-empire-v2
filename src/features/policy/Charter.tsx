@@ -15,13 +15,6 @@ import { formatIndex } from "@/lib/format";
 // Layout
 // ============================================
 
-const glows = [
-  "primary",
-  "secondary",
-  "accent",
-  "primary",
-  "secondary",
-] as const;
 const spans = [
   "lg:col-span-2",
   "lg:col-span-2",
@@ -47,7 +40,7 @@ export function Charter() {
             delay={i * 70}
             className={cn("h-full", spans[i])}
           >
-            <Card glow={glows[i]} float className="h-full">
+            <Card glow="primary" float className="h-full">
               <div className="flex h-full flex-col gap-4">
                 <Badge
                   variant="primary"

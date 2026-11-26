@@ -15,8 +15,6 @@ import { formatIndex } from "@/lib/format";
 // Config
 // ============================================
 
-const glows = ["primary", "secondary", "accent"] as const;
-
 interface ArticleCardProps {
   article: Article;
   index: number;
@@ -33,7 +31,7 @@ export function ArticleCard({
 
   return (
     <Card
-      glow={glows[index % glows.length]}
+      glow="primary"
       float
       role="link"
       tabIndex={0}

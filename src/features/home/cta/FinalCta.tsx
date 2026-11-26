@@ -25,7 +25,7 @@ export function FinalCta() {
     <Section id="start" className="isolate overflow-hidden">
       <ScrollReveal animation="zoom-in">
         <Card
-          glow="accent"
+          glow="primary"
           radius="large"
           className="relative isolate mx-auto max-w-4xl overflow-hidden py-14 text-center md:py-20"
         >
