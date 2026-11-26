@@ -13,6 +13,7 @@ import {
   translations,
 } from "dara-ui";
 import type { LanguageOption, ThemeOption } from "dara-ui";
+import { MoonIcon, SunIcon } from "@/components/icons";
 
 // ============================================
 // Registry
@@ -23,8 +24,8 @@ const languages: LanguageOption[] = [
 ];
 
 const themes: ThemeOption[] = [
-  { value: "empire-night", label: "شب امپراتوری" },
-  { value: "daylight", label: "روز" },
+  { value: "empire-night", label: "شب امپراتوری", icon: <MoonIcon /> },
+  { value: "daylight", label: "روز", icon: <SunIcon /> },
 ];
 
 // ============================================
