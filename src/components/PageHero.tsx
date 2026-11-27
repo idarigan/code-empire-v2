@@ -5,7 +5,7 @@
  */
 
 import type { ReactNode } from "react";
-import { Badge, GradientRing, ScrollReveal } from "dara-ui";
+import { Badge, ScrollReveal } from "dara-ui";
 
 interface PageHeroProps {
   eyebrow: string;
@@ -22,9 +22,12 @@ export function PageHero({
 }: PageHeroProps) {
   return (
     <section className="relative isolate overflow-hidden pb-6 pt-14 md:pb-16 md:pt-24">
-      <GradientRing size={420} blur={110} opacity={0.22} />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-0 z-0 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-[var(--color-primary)] opacity-[0.18] blur-[110px]"
+      />
 
-      <div className="mx-auto flex w-full max-w-4xl flex-col items-center gap-5 px-5 text-center md:px-10">
+      <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center gap-5 px-5 text-center md:px-10">
         <ScrollReveal animation="fade-down">
           <Badge variant="primary" glow>
             {eyebrow}
