@@ -45,10 +45,13 @@ export function EnrollPanel({ course }: { course: Course }) {
         {/* ---------- Price ---------- */}
         <div className="flex flex-col gap-1">
           <span className="text-xs text-[var(--color-text-tertiary)]">
-            {coursePage.priceLabel}
+            هزینه‌ی کل دوره‌ی خصوصی
           </span>
           <span className="text-gradient-primary font-heading text-3xl font-bold">
             {formatPrice(course.price)}
+          </span>
+          <span className="text-xs text-[var(--color-text-tertiary)]">
+            {formatNumber(course.sessions)} جلسه
           </span>
         </div>
 
@@ -84,7 +87,7 @@ export function EnrollPanel({ course }: { course: Course }) {
         </div>
 
         {/* ---------- Actions ---------- */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-3">
           <Button
             as="a"
             href={contactInfo.telegram}
@@ -124,7 +127,7 @@ export function EnrollPanel({ course }: { course: Course }) {
               return (
                 <div
                   key={offering.id}
-                  className="flex flex-wrap items-center justify-between gap-2"
+                  className="flex flex-wrap items-center gap-2"
                 >
                   <Badge variant={item.variant} size="sm" outline>
                     {item.label}
