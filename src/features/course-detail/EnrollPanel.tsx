@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { Badge, Button, Card, Progress, ScrollReveal } from "dara-ui";
 import { SendIcon } from "@/components/icons";
 import { contactInfo } from "@/config/site";
-import type { Course } from "@/config/courses";
+import type { Course, CourseClassOffering } from "@/config/courses";
 import { coursePage } from "@/content/coursesPage";
 import { coursesSection, journey } from "@/content/home";
 import { formatNumber, formatPrice } from "@/lib/format";
@@ -28,10 +28,16 @@ const statuses: Record<
   available: { variant: "success", label: coursesSection.card.available },
 };
 
+const defaultClassTypes: CourseClassOffering[] = [
+  { id: "private-online" },
+  { id: "private-offline" },
+];
+
 export function EnrollPanel({ course }: { course: Course }) {
   const navigate = useNavigate();
   const { remaining, percent, state } = getCapacity(course);
   const status = statuses[state];
+  const classTypes = course.classTypes ?? defaultClassTypes;
 
   return (
     <ScrollReveal animation="fade-up" delay={80}>
@@ -106,13 +112,34 @@ export function EnrollPanel({ course }: { course: Course }) {
           <span className="text-sm text-[var(--color-text-secondary)]">
             {coursePage.classTypes}
           </span>
-          <div className="flex flex-wrap gap-2">
-            {journey.classes.map((item) => (
-              <Badge key={item.id} variant={item.variant} size="sm" outline>
-                {item.label}
-              </Badge>
-            ))}
+
+          <div className="flex flex-col gap-3">
+            {classTypes.map((offering) => {
+              const item = journey.classes.find(
+                (classType) => classType.id === offering.id,
+              );
+
+              if (!item) return null;
+
+              return (
+                <div
+                  key={offering.id}
+                  className="flex flex-wrap items-center justify-between gap-2"
+                >
+                  <Badge variant={item.variant} size="sm" outline>
+                    {item.label}
+                  </Badge>
+
+                  {offering.price !== undefined && (
+                    <span className="text-sm font-semibold text-[var(--color-text-secondary)]">
+                      {formatPrice(offering.price)}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           </div>
+
           <div className="flex flex-wrap gap-2">
             <Button
               size="sm"

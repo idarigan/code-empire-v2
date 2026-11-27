@@ -1,17 +1,24 @@
-/**
- * Code Empire - Course catalogue
- */
-
 // ============================================
 // Types
 // ============================================
 
 export type CourseCategory = "web" | "software" | "game";
 
+export type CourseClassTypeId =
+  | "private-online"
+  | "private-offline"
+  | "group-online";
+
+export interface CourseClassOffering {
+  id: CourseClassTypeId;
+  price?: number;
+}
+
 export interface Course {
   slug: string;
   category: CourseCategory;
   price: number;
+  classTypes?: CourseClassOffering[];
   glyph: string;
   colors: [string, string];
   rank: number;
@@ -58,6 +65,11 @@ export const courses: Course[] = [
     slug: "total-web",
     category: "web",
     price: 399000,
+    classTypes: [
+      { id: "private-online" },
+      { id: "private-offline" },
+      { id: "group-online" },
+    ],
     glyph: "{ }",
     colors: ["#e2e8f0", "#94a3b8"],
     rank: 1,
