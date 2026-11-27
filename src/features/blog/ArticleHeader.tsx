@@ -98,6 +98,7 @@ export function ArticleHeader({ article }: { article: Article }) {
 
       <ScrollReveal animation="zoom-in" delay={160}>
         <ArticleCover
+          slug={article.slug}
           category={article.category}
           className="aspect-[21/9] rounded-[var(--radius-lg)] border border-[var(--color-border-secondary)]"
         />

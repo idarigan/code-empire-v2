@@ -30,7 +30,7 @@ export function BlogCard({ article }: { article: Article }) {
       }}
       className="flex h-full cursor-pointer flex-col overflow-hidden"
     >
-      <ArticleCover category={article.category} />
+      <ArticleCover slug={article.slug} category={article.category} />
 
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-3">
