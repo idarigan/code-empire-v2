@@ -84,7 +84,7 @@ export function EnrollPanel({ course }: { course: Course }) {
         </div>
 
         {/* ---------- Actions ---------- */}
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             as="a"
             href={contactInfo.telegram}
@@ -113,7 +113,7 @@ export function EnrollPanel({ course }: { course: Course }) {
             {coursePage.classTypes}
           </span>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             {classTypes.map((offering) => {
               const item = journey.classes.find(
                 (classType) => classType.id === offering.id,
