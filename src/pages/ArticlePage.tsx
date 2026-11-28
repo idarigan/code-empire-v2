@@ -5,6 +5,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { Button, Card } from "dara-ui";
 import { Section } from "@/components/Section";
+import { articleCourseMap } from "@/config/blog";
 import { articlePage } from "@/content/blog";
 import {
   ArticleBody,
@@ -13,6 +14,7 @@ import {
   ReadingProgress,
   RelatedArticles,
 } from "@/features/blog";
+import { ArticleCourseCta } from "@/features/blog/ArticleCourseCta";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { getArticle, getRelated } from "@/lib/articles";
 
@@ -57,6 +59,8 @@ export default function ArticlePage() {
       </Section>
 
       <RelatedArticles articles={getRelated(article)} />
+
+      <ArticleCourseCta courseSlug={articleCourseMap[article.slug]} />
     </>
   );
 }

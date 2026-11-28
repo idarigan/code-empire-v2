@@ -18,11 +18,49 @@ export const allArticles: Article[] = [...articles].sort((a, b) =>
 export const getArticle = (slug: string): Article | undefined =>
   articles.find((article) => article.slug === slug);
 
-export const getRelated = (article: Article, count = 3): Article[] =>
-  article.related
+export const getRelated = (article: Article, count = 3): Article[] => {
+  const selected = article.related
     .map(getArticle)
-    .filter((item): item is Article => Boolean(item))
-    .slice(0, count);
+    .filter(
+      (item): item is Article => Boolean(item) && item?.slug !== article.slug,
+    );
+
+  const uniqueSelected = Array.from(
+    new Map(selected.map((item) => [item.slug, item])).values(),
+  );
+
+  if (uniqueSelected.length >= count) {
+    return uniqueSelected.slice(0, count);
+  }
+
+  const articleTags = new Set(article.tags.map((tag) => tag.toLowerCase()));
+
+  const additional = allArticles
+    .filter(
+      (item) =>
+        item.slug !== article.slug &&
+        !uniqueSelected.some((selectedItem) => selectedItem.slug === item.slug),
+    )
+    .map((item) => {
+      const matchingTags = item.tags.filter((tag) =>
+        articleTags.has(tag.toLowerCase()),
+      ).length;
+
+      const sameCategory = item.category === article.category;
+
+      return {
+        article: item,
+        score: matchingTags * 2 + (sameCategory ? 3 : 0),
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.score - a.score || b.article.date.localeCompare(a.article.date),
+    )
+    .map((item) => item.article);
+
+  return [...uniqueSelected, ...additional].slice(0, count);
+};
 
 export const getCategories = (): string[] =>
   Array.from(new Set(allArticles.map((article) => article.category)));
