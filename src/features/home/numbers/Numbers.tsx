@@ -126,7 +126,7 @@ export function Numbers() {
         align="center"
       />
 
-      <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
+      <div className="grid max-md:grid-cols-2 grid-cols-4 gap-5">
         {stats.map((stat, i) => (
           <NumberTile
             key={stat.id}
