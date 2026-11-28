@@ -5,7 +5,7 @@
  */
 
 import { Outlet } from "react-router-dom";
-import { NoiseOverlay, Particles, SocialMedia, Topography } from "dara-ui";
+import { NoiseOverlay, Particles, SocialMedia } from "dara-ui";
 import { socialLinks } from "@/config/site";
 import { ScrollToTop } from "./ScrollToTop";
 import { SiteFooter } from "./SiteFooter";

@@ -58,31 +58,40 @@ export function ArticleCourseCta({ courseSlug }: ArticleCourseCtaProps) {
                 </p>
               </div>
 
-              <div className="flex w-full flex-col gap-2 rounded-2xl border border-[var(--color-border-secondary)] bg-[var(--color-bg-primary)]/60 p-4 sm:flex-row sm:items-center sm:gap-4">
-                <CourseLogo course={course} size="md" className="h-16 w-16" />
+              <div className="flex w-full flex-col gap-4 md:flex-row md:items-stretch">
+                <div className="flex flex-col gap-5 sm:flex-row justify-between items-cente w-full rounded-4xl border border-[var(--color-border-secondary)] bg-[var(--color-bg-primary)]/60 p-5">
+                  <div className="flex gap-5 sm:flex-row sm:items-center">
+                    <CourseLogo
+                      course={course}
+                      size="md"
+                      className="h-16 w-16"
+                    />
 
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="text-xs font-medium text-[var(--color-primary)]">
-                    دوره پیشنهادی برای این مقاله
-                  </span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="text-xs font-medium text-[var(--color-primary)]">
+                        دوره پیشنهادی برای این مقاله
+                      </span>
 
-                  <h3 className="font-heading text-lg font-bold text-[var(--color-text-primary)]">
-                    {text.title}
-                  </h3>
+                      <h3 className="font-heading text-lg font-bold text-[var(--color-text-primary)]">
+                        {text.title}
+                      </h3>
 
-                  <p className="text-sm leading-[1.8] text-[var(--color-text-secondary)]">
-                    {text.summary}
-                  </p>
+                      <p className="text-sm leading-[1.8] text-[var(--color-text-secondary)]">
+                        {text.summary}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center">
+                    <Button
+                      variant="primary"
+                      size="md"
+                      onClick={() => navigate(`/courses/${course.slug}`)}
+                    >
+                      مشاهده دوره و شروع مسیر
+                    </Button>
+                  </div>
                 </div>
               </div>
-
-              <Button
-                variant="primary"
-                size="lg"
-                onClick={() => navigate(`/courses/${course.slug}`)}
-              >
-                مشاهده دوره و شروع مسیر
-              </Button>
             </div>
 
             <div className="hidden items-center justify-center lg:flex">
