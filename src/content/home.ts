@@ -129,7 +129,7 @@ export const coursesSection = {
     game: "بازی‌سازی",
   },
   card: {
-    view: "مشاهده دوره",
+    view: "مشاهده",
     enrolled: "شرکت‌کننده",
     full: "تکمیل ظرفیت",
     almostFull: "ظرفیت محدود",
