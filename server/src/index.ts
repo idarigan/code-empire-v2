@@ -8,6 +8,7 @@ import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { images, posts } from "./blogs.ts";
+import { courses } from "./courses.ts";
 import { db } from "./db.ts";
 import { sendCode } from "./mail.ts";
 import {
@@ -64,7 +65,7 @@ async function readBody(req: IncomingMessage) {
 
   for await (const chunk of req) {
     raw += chunk;
-    if (raw.length > (req.url?.startsWith("/api/posts") ? 200_000 : 10_000)) throw new Error("Body too large");
+    if (raw.length > (/^\/api\/(posts|courses)/.test(req.url ?? "") ? 200_000 : 10_000)) throw new Error("Body too large");
   }
 
   const data: Record<string, unknown> = JSON.parse(raw || "{}") ?? {};
@@ -207,6 +208,9 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
 
   const post = posts(route, me, field);
   if (post) return send(res, ...post);
+
+  const course = courses(route, me, field);
+  if (course) return send(res, ...course);
 
   // ---------- Admin only ----------
 

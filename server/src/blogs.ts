@@ -70,7 +70,7 @@ export async function images(
     return true;
   };
 
-  if (me?.role !== "admin" && me?.role !== "author") return reply(403);
+  if (!me) return reply(401);
 
   const chunks: Buffer[] = [];
   let size = 0;
@@ -94,7 +94,7 @@ export async function images(
 // Posts
 // ============================================
 
-const validBody = (raw: string) => {
+export const validBody = (raw: string) => {
   const blocks = JSON.parse(raw);
 
   return (
