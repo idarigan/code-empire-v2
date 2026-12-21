@@ -16,12 +16,16 @@ import CoursesPage from "@/pages/CoursesPage";
 import GuidePage from "@/pages/GuidePage";
 import HomePage from "@/pages/HomePage";
 import PolicyPage from "@/pages/PolicyPage";
+import LoginPage from "@/pages/panel/LoginPage";
+import PanelPage from "@/pages/panel/PanelPage";
 
 function App() {
   return (
     <AppProviders>
       <BrowserRouter>
         <Routes>
+          <Route path="panel" element={<PanelPage />} />
+          <Route path="panel/login" element={<LoginPage />} />
           <Route element={<RootLayout />}>
             <Route index element={<HomePage />} />
             <Route path="about" element={<AboutPage />} />
