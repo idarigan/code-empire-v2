@@ -1,0 +1,13 @@
+{
+  "name": "code-empire-server",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "node --env-file=.env --watch src/index.ts",
+    "start": "node --env-file=.env src/index.ts"
+  },
+  "dependencies": {
+    "nodemailer": "^7.0.11"
+  }
+}

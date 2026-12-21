@@ -1,0 +1,250 @@
+/**
+ * Code Empire - API server
+ *
+ * Authentication, profile and user management.
+ */
+
+import { randomBytes } from "node:crypto";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { db } from "./db.ts";
+import { sendCode } from "./mail.ts";
+import {
+  allow,
+  checkAdminKey,
+  checkPassword,
+  createCode,
+  hashPassword,
+  sha256,
+  useCode,
+} from "./security.ts";
+
+const { PORT = "4000", APP_ORIGIN, ADMIN_EMAIL, NODE_ENV, TRUST_PROXY } =
+  process.env;
+
+const secure = NODE_ENV === "production";
+const COOKIE = secure ? "__Host-session" : "session";
+const SESSION_MS = 8 * 60 * 60_000;
+
+if (!APP_ORIGIN || !ADMIN_EMAIL) {
+  throw new Error("APP_ORIGIN and ADMIN_EMAIL are required");
+}
+
+// ============================================
+// Admin account
+// ============================================
+
+const adminEmail = ADMIN_EMAIL.trim().toLowerCase();
+
+db.prepare("DELETE FROM users WHERE role = 'admin' AND email != ?").run(
+  adminEmail,
+);
+db.prepare(
+  `INSERT INTO users (email, name, role) VALUES (?, 'مدیر', 'admin')
+   ON CONFLICT(email) DO UPDATE SET role = 'admin', password = NULL`,
+).run(adminEmail);
+
+// ============================================
+// Helpers
+// ============================================
+
+function send(res: ServerResponse, status: number, data: unknown = {}) {
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+  });
+  res.end(JSON.stringify(data));
+}
+
+async function readBody(req: IncomingMessage) {
+  let raw = "";
+
+  for await (const chunk of req) {
+    raw += chunk;
+    if (raw.length > 10_000) throw new Error("Body too large");
+  }
+
+  const data: Record<string, unknown> = JSON.parse(raw || "{}") ?? {};
+
+  return (key: string, max = 200) =>
+    typeof data[key] === "string" ? data[key].slice(0, max).trim() : "";
+}
+
+const tokenOf = (req: IncomingMessage) =>
+  req.headers.cookie
+    ?.split("; ")
+    .find((part) => part.startsWith(`${COOKIE}=`))
+    ?.slice(COOKIE.length + 1) ?? "";
+
+const currentUser = (req: IncomingMessage) =>
+  db
+    .prepare(
+      `SELECT u.id, u.email, u.name, u.bio, u.role FROM sessions s
+       JOIN users u ON u.id = s.user_id
+       WHERE s.token = ? AND s.expires > ?`,
+    )
+    .get(sha256(tokenOf(req)), Date.now());
+
+const setCookie = (res: ServerResponse, value: string, maxAge: number) =>
+  res.setHeader(
+    "Set-Cookie",
+    `${COOKIE}=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure ? "; Secure" : ""}`,
+  );
+
+const findUser = (email: string) =>
+  db.prepare("SELECT id, role, password FROM users WHERE email = ?").get(email);
+
+// ============================================
+// Routes
+// ============================================
+
+async function handle(req: IncomingMessage, res: ServerResponse) {
+  const route = `${req.method} ${req.url}`;
+
+  if (req.method !== "GET" && req.headers.origin !== APP_ORIGIN) {
+    return send(res, 403);
+  }
+
+  const field = await readBody(req);
+  const email = field("email").toLowerCase();
+
+  if (route.startsWith("POST /api/auth/") && route !== "POST /api/auth/logout") {
+    const ip =
+      TRUST_PROXY === "1"
+        ? String(req.headers["x-real-ip"])
+        : String(req.socket.remoteAddress);
+
+    if (!allow(`ip:${ip}`, 30) || !allow(`email:${email}`, 10)) {
+      return send(res, 429);
+    }
+  }
+
+  // ---------- Public ----------
+
+  if (route === "POST /api/auth/login") {
+    const user = findUser(email);
+    const secret = field("secret");
+    const valid =
+      field("mode") === "admin"
+        ? checkAdminKey(secret) && user?.role === "admin"
+        : await checkPassword(secret, user?.password as string | undefined);
+
+    if (!valid) return send(res, 401);
+
+    sendCode(email, createCode(email, "login"));
+    return send(res, 200);
+  }
+
+  if (route === "POST /api/auth/verify") {
+    const user = findUser(email);
+    if (!user || !useCode(email, "login", field("code"))) return send(res, 401);
+
+    const token = randomBytes(32).toString("base64url");
+    db.prepare("DELETE FROM sessions WHERE expires < ?").run(Date.now());
+    db.prepare("INSERT INTO sessions VALUES (?, ?, ?)").run(
+      sha256(token),
+      user.id,
+      Date.now() + SESSION_MS,
+    );
+    setCookie(res, token, SESSION_MS / 1000);
+    return send(res, 200);
+  }
+
+  if (route === "POST /api/auth/password/request") {
+    const user = findUser(email);
+    if (user && user.role !== "admin") {
+      sendCode(email, createCode(email, "reset"));
+    }
+    return send(res, 200);
+  }
+
+  if (route === "POST /api/auth/password/reset") {
+    const user = findUser(email);
+    const password = field("secret");
+    if (password.length < 12) return send(res, 400);
+    if (!user || user.role === "admin") return send(res, 401);
+    if (!useCode(email, "reset", field("code"))) return send(res, 401);
+
+    db.prepare("UPDATE users SET password = ? WHERE id = ?").run(
+      await hashPassword(password),
+      user.id,
+    );
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);
+    return send(res, 200);
+  }
+
+  // ---------- Signed in ----------
+
+  const me = currentUser(req);
+  if (!me) return send(res, 401);
+
+  if (route === "GET /api/me") return send(res, 200, me);
+
+  if (route === "PUT /api/me") {
+    const name = field("name", 80);
+    if (name.length < 2) return send(res, 400);
+
+    db.prepare("UPDATE users SET name = ?, bio = ? WHERE id = ?").run(
+      name,
+      field("bio", 500),
+      me.id,
+    );
+    return send(res, 200);
+  }
+
+  if (route === "POST /api/auth/logout") {
+    db.prepare("DELETE FROM sessions WHERE token = ?").run(
+      sha256(tokenOf(req)),
+    );
+    setCookie(res, "", 0);
+    return send(res, 200);
+  }
+
+  // ---------- Admin only ----------
+
+  if (me.role !== "admin") return send(res, 403);
+
+  if (route === "GET /api/users") {
+    return send(
+      res,
+      200,
+      db.prepare("SELECT id, email, name, role FROM users").all(),
+    );
+  }
+
+  if (route === "POST /api/users") {
+    const role = field("role");
+    const name = field("name", 80);
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || name.length < 2) {
+      return send(res, 400);
+    }
+    if (role !== "author" && role !== "instructor") return send(res, 400);
+    if (findUser(email)) return send(res, 409);
+
+    db.prepare("INSERT INTO users (email, name, role) VALUES (?, ?, ?)").run(
+      email,
+      name,
+      role,
+    );
+    return send(res, 201);
+  }
+
+  const remove = route.match(/^DELETE \/api\/users\/(\d+)$/);
+  if (remove) {
+    db.prepare("DELETE FROM users WHERE id = ? AND role != 'admin'").run(
+      Number(remove[1]),
+    );
+    return send(res, 200);
+  }
+
+  return send(res, 404);
+}
+
+createServer((req, res) => {
+  handle(req, res).catch((error) => {
+    console.error(error);
+    if (!res.headersSent) send(res, 400);
+  });
+}).listen(Number(PORT), "127.0.0.1", () => console.log(`API on :${PORT}`));
