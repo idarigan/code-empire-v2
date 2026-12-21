@@ -11,6 +11,8 @@ import { Badge, Button, Card, Input, useToast } from "dara-ui";
 import { Textarea } from "@/components/Textarea";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { api } from "@/lib/api";
+import BlogPanel from "./BlogPanel";
+import UsersPanel from "./UsersPanel";
 
 interface User {
   email: string;
@@ -57,7 +59,7 @@ export default function PanelPage() {
   };
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5">
+    <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 px-5 py-10">
       <Card glow="primary" padding="lg">
         <form onSubmit={save} className="flex flex-col gap-5">
           <div className="flex items-center justify-between gap-3">
@@ -90,6 +92,9 @@ export default function PanelPage() {
           </Button>
         </form>
       </Card>
+
+      {user.role === "admin" && <UsersPanel />}
+      {user.role !== "instructor" && <BlogPanel role={user.role} />}
     </main>
   );
 }
