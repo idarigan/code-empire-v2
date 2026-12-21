@@ -12,6 +12,7 @@ import { Textarea } from "@/components/Textarea";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { api } from "@/lib/api";
 import BlogPanel from "./BlogPanel";
+import CoursePanel from "./CoursePanel";
 import UsersPanel from "./UsersPanel";
 
 interface User {
@@ -95,6 +96,7 @@ export default function PanelPage() {
 
       {user.role === "admin" && <UsersPanel />}
       {user.role !== "instructor" && <BlogPanel role={user.role} />}
+      {user.role !== "author" && <CoursePanel />}
     </main>
   );
 }

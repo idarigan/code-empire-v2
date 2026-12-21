@@ -18,3 +18,10 @@ export async function api<T = unknown>(
   if (!response.ok) throw new Error(String(response.status));
   return response.json() as Promise<T>;
 }
+
+export async function upload(file: File): Promise<string> {
+  const response = await fetch("/api/images", { method: "POST", body: file });
+
+  if (!response.ok) throw new Error(String(response.status));
+  return (await response.json()).url;
+}
