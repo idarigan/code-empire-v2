@@ -7,6 +7,7 @@
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { images, posts } from "./blogs.ts";
 import { db } from "./db.ts";
 import { sendCode } from "./mail.ts";
 import {
@@ -59,10 +60,11 @@ function send(res: ServerResponse, status: number, data: unknown = {}) {
 
 async function readBody(req: IncomingMessage) {
   let raw = "";
+  req.setEncoding("utf8");
 
   for await (const chunk of req) {
     raw += chunk;
-    if (raw.length > 10_000) throw new Error("Body too large");
+    if (raw.length > (req.url?.startsWith("/api/posts") ? 200_000 : 10_000)) throw new Error("Body too large");
   }
 
   const data: Record<string, unknown> = JSON.parse(raw || "{}") ?? {};
@@ -105,6 +107,8 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== "GET" && req.headers.origin !== APP_ORIGIN) {
     return send(res, 403);
   }
+
+  if (await images(req, res, currentUser(req))) return;
 
   const field = await readBody(req);
   const email = field("email").toLowerCase();
@@ -200,6 +204,9 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     setCookie(res, "", 0);
     return send(res, 200);
   }
+
+  const post = posts(route, me, field);
+  if (post) return send(res, ...post);
 
   // ---------- Admin only ----------
 
