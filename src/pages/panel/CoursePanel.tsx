@@ -5,7 +5,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, Dropdown, Input, useToast } from "dara-ui";
+import { Badge, Button, Card, Dropdown, Input, Progress, useToast } from "dara-ui";
 import { Textarea } from "@/components/Textarea";
 import { api, upload } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
@@ -74,6 +74,8 @@ export default function CoursePanel() {
   const [percent, setPercent] = useState("");
   const [scope, setScope] = useState("course");
 
+  const [open, setOpen] = useState(false);
+
   const load = useCallback(() => {
     api<Row[]>("/courses")
       .then(setRows)
@@ -96,6 +98,7 @@ export default function CoursePanel() {
   // ============================================
 
   const edit = (row?: Row) => {
+    setOpen(true);
     setId(row?.id ?? 0);
     setSlug(row?.slug ?? "");
     setCategory(row?.category ?? "web");
@@ -119,14 +122,14 @@ export default function CoursePanel() {
         category,
         data: JSON.stringify(data),
       });
-      edit();
+      setOpen(false);
     }, "دوره ذخیره شد");
 
   const remove = (row: Row) => {
     if (!window.confirm("این دوره حذف شود؟")) return;
     run(async () => {
       await api(`/courses/${row.id}`, "DELETE");
-      edit();
+      setOpen(false);
     }, "دوره حذف شد");
   };
 
@@ -159,25 +162,53 @@ export default function CoursePanel() {
     <Card padding="lg" className="flex flex-col gap-4">
       <h2 className="font-heading text-xl font-bold">دوره‌ها</h2>
 
-      {rows.map((row) => {
-        const course: Data = JSON.parse(row.data);
-        return (
-          <div key={row.id} className="flex items-center gap-2 text-sm">
-            <span className="flex-1">
-              {course.title}: {formatPrice(Math.round(course.price * (1 - row.discount / 100)))}
-              {row.discount > 0 && ` (${row.discount}٪ تخفیف)`}
-            </span>
-            <Button type="button" size="sm" variant="glass" onClick={() => edit(row)}>ویرایش</Button>
-            <Button type="button" size="sm" variant="danger" onClick={() => remove(row)}>حذف</Button>
+      {!open && (
+        <>
+          <Button type="button" variant="primary" className="self-start" onClick={() => edit()}>
+            + دوره جدید
+          </Button>
+          {rows.length === 0 && <p className="text-sm">هنوز دوره‌ای نیست.</p>}
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {rows.map((row) => {
+              const course: Data = JSON.parse(row.data);
+              const price = Math.round(course.price * (1 - row.discount / 100));
+              return (
+                <Card key={row.id} float glow="secondary" className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2">
+                    {course.logo && <img src={course.logo} alt="" className="h-12 w-12 object-contain" />}
+                    <Badge variant="primary" size="sm">{categories.find((c) => c.value === row.category)?.label}</Badge>
+                    {row.discount > 0 && <Badge variant="warning" size="sm" glow>{row.discount}٪</Badge>}
+                  </div>
+                  <h3 className="font-heading font-bold">{course.title}</h3>
+                  <p className="flex-1 text-sm text-[var(--color-text-secondary)]">{course.summary}</p>
+                  <Progress value={course.capacity ? Math.round((course.enrolled / course.capacity) * 100) : 0} size="sm" color="gradient" />
+                  <p className="text-sm">
+                    {row.discount > 0 && <s className="me-2 opacity-60">{formatPrice(course.price)}</s>}
+                    <strong>{formatPrice(price)}</strong>
+                  </p>
+                  <div className="flex gap-2">
+                    <Button type="button" size="sm" variant="glass" onClick={() => edit(row)}>ویرایش</Button>
+                    <Button type="button" size="sm" variant="danger" onClick={() => remove(row)}>حذف</Button>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
-        );
-      })}
-      <Button type="button" variant="outline" onClick={() => edit()}>دوره جدید</Button>
+        </>
+      )}
 
+      {scope === "category" && (
+        <Dropdown fullWidth label="دسته‌ی تخفیف" options={categories} value={category} onChange={setCategory} />
+      )}
       <Input fullWidth dir="ltr" type="number" min={0} max={100} label="درصد تخفیف (0 برای حذف)" value={percent} onChange={(e) => setPercent(e.target.value)} />
       <Dropdown fullWidth label="اعمال روی" options={scopes} value={scope} onChange={setScope} />
       <Button type="button" variant="secondary" onClick={discount}>اعمال تخفیف</Button>
 
+      {open && (
+        <>
+          <Button type="button" variant="outline" className="self-start" onClick={() => { setOpen(false); setId(0); }}>
+            بازگشت
+          </Button>
       <Dropdown fullWidth label="دسته‌بندی" options={categories} value={category} onChange={setCategory} />
       <Input fullWidth dir="ltr" label="نشانی انگلیسی" value={slug} onChange={(e) => setSlug(e.target.value)} />
       {text("title", "عنوان")}
@@ -242,6 +273,8 @@ export default function CoursePanel() {
       <Button type="button" size="sm" variant="glass" onClick={() => set("faq", [...data.faq, { question: "", answer: "" }])}>+ پرسش</Button>
 
       <Button type="button" variant="primary" onClick={save}>ذخیره دوره</Button>
+        </>
+      )}
     </Card>
   );
 }

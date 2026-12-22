@@ -1,28 +1,33 @@
 /**
  * Code Empire - Panel
  *
- * Protected profile page for every staff role.
+ * Sidebar dashboard for every staff role.
  */
 
 import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import type { ReactNode } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { Badge, Button, Card, Input, useToast } from "dara-ui";
-import { Textarea } from "@/components/Textarea";
+import {
+  Button,
+  DocsIcon,
+  FolderIcon,
+  HomeIcon,
+  SettingsIcon,
+  Sidebar,
+  ThemeChanger,
+  UserIcon,
+  useToast,
+} from "dara-ui";
+import type { SidebarGroup } from "dara-ui";
+import { Brand } from "@/components/Brand";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { api } from "@/lib/api";
 import BlogPanel from "./BlogPanel";
 import CoursePanel from "./CoursePanel";
+import Overview from "./Overview";
+import Profile from "./Profile";
 import UsersPanel from "./UsersPanel";
-
-interface User {
-  email: string;
-  name: string;
-  bio: string;
-  role: "author" | "instructor" | "admin";
-}
-
-const roles = { author: "نویسنده", instructor: "مدرس", admin: "مدیر" };
+import type { User } from "./types";
 
 export default function PanelPage() {
   usePageTitle("پنل");
@@ -40,16 +45,6 @@ export default function PanelPage() {
   if (user === undefined) return null;
   if (user === null) return <Navigate to="/panel/login" replace />;
 
-  const save = async (event: FormEvent) => {
-    event.preventDefault();
-    try {
-      await api("/me", "PUT", { name: user.name, bio: user.bio });
-      toast.success("پروفایل ذخیره شد");
-    } catch {
-      toast.error("ذخیره انجام نشد");
-    }
-  };
-
   const logout = async () => {
     try {
       await api("/auth/logout", "POST");
@@ -59,44 +54,63 @@ export default function PanelPage() {
     }
   };
 
+  // ============================================
+  // Menu
+  // ============================================
+
+  const page = (content: ReactNode) => (
+    <div className="h-screen overflow-y-auto p-4 md:p-8">
+      <div className="mb-5 flex justify-end gap-2">
+        <ThemeChanger iconOnly size="sm" />
+        <Button type="button" size="sm" variant="glass" onClick={() => navigate("/")}>
+          سایت
+        </Button>
+        <Button type="button" size="sm" variant="outline" onClick={logout}>
+          خروج
+        </Button>
+      </div>
+      {content}
+    </div>
+  );
+
+  const content = [
+    ...(user.role !== "instructor"
+      ? [{ id: "blogs", label: "مقاله‌ها", icon: <DocsIcon />, content: page(<BlogPanel role={user.role} />) }]
+      : []),
+    ...(user.role !== "author"
+      ? [{ id: "courses", label: "دوره‌ها", icon: <FolderIcon />, content: page(<CoursePanel />) }]
+      : []),
+    ...(user.role === "admin"
+      ? [{ id: "users", label: "کاربران", icon: <UserIcon />, content: page(<UsersPanel />) }]
+      : []),
+  ];
+
+  const groups: SidebarGroup[] = [
+    {
+      label: "پنل",
+      defaultExpanded: true,
+      items: [
+        { id: "overview", label: "نمای کلی", icon: <HomeIcon />, content: page(<Overview user={user} />) },
+        ...content,
+      ],
+    },
+    {
+      label: "حساب",
+      defaultExpanded: true,
+      items: [
+        { id: "profile", label: "ویرایش پروفایل", icon: <SettingsIcon />, content: page(<Profile user={user} onChange={setUser} />) },
+      ],
+    },
+  ];
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 px-5 py-10">
-      <Card glow="primary" padding="lg">
-        <form onSubmit={save} className="flex flex-col gap-5">
-          <div className="flex items-center justify-between gap-3">
-            <Badge variant="primary" glow>
-              {roles[user.role]}
-            </Badge>
-            <span dir="ltr" className="text-sm">
-              {user.email}
-            </span>
-          </div>
-
-          <Input
-            fullWidth
-            label="نام"
-            value={user.name}
-            onChange={(e) => setUser({ ...user, name: e.target.value })}
-          />
-          <Textarea
-            label="درباره من"
-            maxLength={500}
-            value={user.bio}
-            onChange={(e) => setUser({ ...user, bio: e.target.value })}
-          />
-
-          <Button type="submit" variant="primary" fullWidth>
-            ذخیره پروفایل
-          </Button>
-          <Button type="button" variant="outline" fullWidth onClick={logout}>
-            خروج
-          </Button>
-        </form>
-      </Card>
-
-      {user.role === "admin" && <UsersPanel />}
-      {user.role !== "instructor" && <BlogPanel role={user.role} />}
-      {user.role !== "author" && <CoursePanel />}
+    <main className="h-screen overflow-hidden">
+      <Sidebar
+        groups={groups}
+        defaultActiveItemId="overview"
+        height="100vh"
+        brand={<Brand />}
+      />
     </main>
   );
 }

@@ -5,7 +5,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, Dropdown, Input, useToast } from "dara-ui";
+import { Badge, Button, Card, Dropdown, Input, useToast } from "dara-ui";
 import { api, upload as send } from "@/lib/api";
 import BlockEditor from "./BlockEditor";
 import type { Block } from "./BlockEditor";
@@ -42,6 +42,8 @@ export default function BlogPanel({ role }: { role: "author" | "admin" }) {
   const [writers, setWriters] = useState<{ value: string; label: string }[]>([]);
   const [form, setForm] = useState(empty);
   const [blocks, setBlocks] = useState<Block[]>([]);
+
+  const [open, setOpen] = useState(false);
 
   const load = useCallback(() => {
     api<Post[]>("/posts")
@@ -81,6 +83,7 @@ export default function BlogPanel({ role }: { role: "author" | "admin" }) {
   };
 
   const edit = (post?: Post) => {
+    setOpen(true);
     loadWriters();
     setForm(
       post
@@ -97,7 +100,7 @@ export default function BlogPanel({ role }: { role: "author" | "admin" }) {
         body: JSON.stringify(blocks),
       });
       toast.success("مقاله ذخیره شد");
-      edit();
+      setOpen(false);
       load();
     } catch {
       toast.error("ذخیره نشد؛ عنوان، نشانی، نویسنده و محتوا را بررسی کن");
@@ -108,7 +111,7 @@ export default function BlogPanel({ role }: { role: "author" | "admin" }) {
     if (!window.confirm("این مقاله حذف شود؟")) return;
     try {
       await api(`/posts/${id}`, "DELETE");
-      edit();
+      setOpen(false);
       load();
     } catch {
       toast.error("حذف انجام نشد");
@@ -133,21 +136,36 @@ export default function BlogPanel({ role }: { role: "author" | "admin" }) {
     <Card padding="lg" className="flex flex-col gap-4">
       <h2 className="font-heading text-xl font-bold">مقاله‌ها</h2>
 
-      {posts.map((post) => (
-        <div key={post.id} className="flex items-center gap-2 text-sm">
-          <span className="flex-1">{post.title}</span>
-          <Button type="button" size="sm" variant="glass" onClick={() => edit(post)}>
-            ویرایش
+      {!open && (
+        <>
+          <Button type="button" variant="primary" className="self-start" onClick={() => edit()}>
+            + مقاله جدید
           </Button>
-          <Button type="button" size="sm" variant="danger" onClick={() => remove(post.id)}>
-            حذف
-          </Button>
-        </div>
-      ))}
-      <Button type="button" variant="outline" onClick={() => edit()}>
-        مقاله جدید
-      </Button>
+          {posts.length === 0 && <p className="text-sm">هنوز مقاله‌ای نیست.</p>}
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {posts.map((post) => (
+              <Card key={post.id} float glow="primary" className="flex flex-col gap-3">
+                {post.thumbnail && (
+                  <img src={post.thumbnail} alt="" className="aspect-video w-full rounded-[var(--radius-md)] object-cover" />
+                )}
+                <Badge variant="primary" size="sm" className="self-start">{post.category}</Badge>
+                <h3 className="font-heading font-bold">{post.title}</h3>
+                <p className="line-clamp-2 flex-1 text-sm text-[var(--color-text-secondary)]">{post.excerpt}</p>
+                <div className="flex gap-2">
+                  <Button type="button" size="sm" variant="glass" onClick={() => edit(post)}>ویرایش</Button>
+                  <Button type="button" size="sm" variant="danger" onClick={() => remove(post.id)}>حذف</Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </>
+      )}
 
+      {open && (
+        <>
+          <Button type="button" variant="outline" className="self-start" onClick={() => setOpen(false)}>
+            بازگشت
+          </Button>
       {text("title", "عنوان")}
       {text("slug", "نشانی انگلیسی (my-first-post)", true)}
       {text("excerpt", "خلاصه")}
@@ -171,6 +189,8 @@ export default function BlogPanel({ role }: { role: "author" | "admin" }) {
       <Button type="button" variant="primary" onClick={save}>
         ذخیره مقاله
       </Button>
+        </>
+      )}
     </Card>
   );
 }
