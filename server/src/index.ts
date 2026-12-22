@@ -212,6 +212,37 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   const course = courses(route, me, field);
   if (course) return send(res, ...course);
 
+  if (route.startsWith("POST /api/me/email")) {
+    if (me.role === "admin") return send(res, 403);
+    if (!allow(`change:${me.id}`, 10)) return send(res, 429);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400);
+    if (findUser(email)) return send(res, 409);
+
+    if (route === "POST /api/me/email") {
+      const user = findUser(String(me.email));
+      const valid = await checkPassword(
+        field("secret"),
+        user?.password as string | undefined,
+      );
+      if (!valid) return send(res, 401);
+
+      sendCode(email, createCode(email, `email:${me.id}`));
+      return send(res, 200);
+    }
+
+    if (route !== "POST /api/me/email/verify") return send(res, 404);
+    if (!useCode(email, `email:${me.id}`, field("code"))) {
+      return send(res, 401);
+    }
+
+    db.prepare("UPDATE users SET email = ? WHERE id = ?").run(email, me.id);
+    db.prepare("DELETE FROM sessions WHERE user_id = ? AND token != ?").run(
+      me.id,
+      sha256(tokenOf(req)),
+    );
+    return send(res, 200);
+  }
+
   // ---------- Admin only ----------
 
   if (me.role !== "admin") return send(res, 403);

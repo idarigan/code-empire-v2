@@ -61,7 +61,7 @@ export const checkAdminKey = (key: string) => same(key, ADMIN_KEY);
 const hashCode = (code: string) =>
   createHmac("sha256", CODE_SECRET).update(code).digest("hex");
 
-export function createCode(email: string, purpose: "login" | "reset") {
+export function createCode(email: string, purpose: string) {
   const code = String(randomInt(1_000_000)).padStart(6, "0");
 
   db.prepare(
@@ -71,7 +71,7 @@ export function createCode(email: string, purpose: "login" | "reset") {
   return code;
 }
 
-export function useCode(email: string, purpose: "login" | "reset", code: string) {
+export function useCode(email: string, purpose: string, code: string) {
   const row = db
     .prepare(
       `UPDATE codes SET attempts = attempts + 1
