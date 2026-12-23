@@ -61,18 +61,18 @@ export const checkAdminKey = (key: string) => same(key, ADMIN_KEY);
 const hashCode = (code: string) =>
   createHmac("sha256", CODE_SECRET).update(code).digest("hex");
 
-export function createCode(email: string, purpose: string) {
+export async function createCode(email: string, purpose: string) {
   const code = String(randomInt(1_000_000)).padStart(6, "0");
 
-  db.prepare(
+  await db.prepare(
     "INSERT OR REPLACE INTO codes (email, purpose, hash, expires) VALUES (?, ?, ?, ?)",
   ).run(email, purpose, hashCode(code), Date.now() + 10 * 60_000);
 
   return code;
 }
 
-export function useCode(email: string, purpose: string, code: string) {
-  const row = db
+export async function useCode(email: string, purpose: string, code: string) {
+  const row = await db
     .prepare(
       `UPDATE codes SET attempts = attempts + 1
        WHERE email = ? AND purpose = ? AND expires > ? AND attempts < 5
@@ -82,7 +82,7 @@ export function useCode(email: string, purpose: string, code: string) {
 
   if (!row || !same(String(row.hash), hashCode(code))) return false;
 
-  db.prepare("DELETE FROM codes WHERE email = ? AND purpose = ?").run(
+  await db.prepare("DELETE FROM codes WHERE email = ? AND purpose = ?").run(
     email,
     purpose,
   );
@@ -93,22 +93,17 @@ export function useCode(email: string, purpose: string, code: string) {
 // Rate limit
 // ============================================
 
-const hits = new Map<string, { count: number; reset: number }>();
-
-export function allow(key: string, max: number) {
+export async function allow(key: string, max: number) {
   const now = Date.now();
-  const entry = hits.get(key);
 
-  if (!entry || entry.reset < now) {
-    hits.set(key, { count: 1, reset: now + 15 * 60_000 });
-    return true;
-  }
+  const row = await db
+    .prepare(
+      `INSERT INTO limits VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET
+       count = CASE WHEN reset < ? THEN 1 ELSE count + 1 END,
+       reset = CASE WHEN reset < ? THEN excluded.reset ELSE reset END
+       RETURNING count`,
+    )
+    .get(key, now + 15 * 60_000, now, now);
 
-  return ++entry.count <= max;
+  return Number(row.count) <= max;
 }
-
-setInterval(() => {
-  for (const [key, entry] of hits) {
-    if (entry.reset < Date.now()) hits.delete(key);
-  }
-}, 60_000).unref();

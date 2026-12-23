@@ -5,14 +5,10 @@
  */
 
 import { randomBytes } from "node:crypto";
-import { mkdirSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { db } from "./db.ts";
 
-mkdirSync("data/uploads", { recursive: true });
-
-db.exec(`
+await db.exec(`
   CREATE TABLE IF NOT EXISTS posts (
     id INTEGER PRIMARY KEY,
     slug TEXT NOT NULL UNIQUE,
@@ -23,7 +19,8 @@ db.exec(`
     readTime INTEGER NOT NULL,
     thumbnail TEXT NOT NULL,
     body TEXT NOT NULL,
-    authorId INTEGER REFERENCES users(id) ON DELETE SET NULL
+    authorId INTEGER,
+    meta TEXT NOT NULL DEFAULT '{}'
   )
 `);
 
@@ -53,7 +50,10 @@ export async function images(
   const name = req.url?.match(IMAGE);
 
   if (req.method === "GET" && name) {
-    const file = await readFile(`data/uploads/${name[1]}`).catch(() => null);
+    const row = await db
+      .prepare("SELECT data FROM images WHERE name = ?")
+      .get(name[1]);
+    const file = row ? Buffer.from(row.data as ArrayBuffer) : null;
     res.writeHead(file ? 200 : 404, {
       "Content-Type": `image/${name[2] === "jpg" ? "jpeg" : name[2]}`,
       "X-Content-Type-Options": "nosniff",
@@ -86,7 +86,7 @@ export async function images(
   if (!type) return reply(415);
 
   const saved = `${randomBytes(16).toString("hex")}.${type}`;
-  await writeFile(`data/uploads/${saved}`, file);
+  await db.prepare("INSERT INTO images VALUES (?, ?)").run(saved, file);
   return reply(201, { url: `/api/images/${saved}` });
 }
 
@@ -110,11 +110,11 @@ export const validBody = (raw: string) => {
   );
 };
 
-export function posts(
+export async function posts(
   route: string,
   me: Record<string, unknown>,
   field: Field,
-): [number, unknown] | null {
+): Promise<[number, unknown] | null> {
   const match = route.match(/^(GET|POST|PUT|DELETE) \/api\/posts(?:\/(\d+))?$/);
   if (!match) return null;
 
@@ -125,20 +125,20 @@ export function posts(
   if (method === "GET") {
     return [
       200,
-      db
+      await db
         .prepare("SELECT * FROM posts WHERE ? OR authorId = ? ORDER BY id DESC")
         .all(Number(admin), Number(me.id)),
     ];
   }
 
   const old = id
-    ? db.prepare("SELECT authorId FROM posts WHERE id = ?").get(Number(id))
+    ? await db.prepare("SELECT authorId FROM posts WHERE id = ?").get(Number(id))
     : undefined;
 
   if (id && (!old || (!admin && old.authorId !== me.id))) return [404, {}];
 
   if (method === "DELETE") {
-    db.prepare("DELETE FROM posts WHERE id = ?").run(Number(id));
+    await db.prepare("DELETE FROM posts WHERE id = ?").run(Number(id));
     return [200, {}];
   }
 
@@ -150,7 +150,7 @@ export function posts(
   const readTime = Number(field("readTime"));
   const authorId = admin ? Number(field("authorId")) : Number(me.id);
 
-  const writer = db
+  const writer = await db
     .prepare("SELECT id FROM users WHERE id = ? AND role != 'instructor'")
     .get(authorId);
 
@@ -167,7 +167,7 @@ export function posts(
     return [400, {}];
   }
 
-  const taken = db.prepare("SELECT id FROM posts WHERE slug = ?").get(slug);
+  const taken = await db.prepare("SELECT id FROM posts WHERE slug = ?").get(slug);
   if (taken && taken.id !== Number(id)) return [409, {}];
 
   const values = [
@@ -183,19 +183,25 @@ export function posts(
   ];
 
   if (method === "PUT" && id) {
-    db.prepare(
+    await db.prepare(
       `UPDATE posts SET slug = ?, title = ?, excerpt = ?, category = ?,
+       meta = CASE WHEN authorId = ? THEN meta ELSE json_remove(meta, '$.author') END,
        tags = ?, readTime = ?, thumbnail = ?, body = ?, authorId = ?
        WHERE id = ?`,
-    ).run(...values, Number(id));
+    ).run(
+      ...values.slice(0, 4),
+      authorId,
+      ...values.slice(4),
+      Number(id),
+    );
     return [200, {}];
   }
 
   if (method !== "POST" || id) return [404, {}];
 
-  db.prepare(
+  await db.prepare(
     `INSERT INTO posts (slug, title, excerpt, category, tags, readTime,
-     thumbnail, body, authorId) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(...values);
+     thumbnail, body, authorId, meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(...values, JSON.stringify({ date: new Date().toISOString().slice(0, 10) }));
   return [201, {}];
 }

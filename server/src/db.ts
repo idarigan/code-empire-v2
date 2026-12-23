@@ -5,15 +5,32 @@
  */
 
 import { mkdirSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
+import { createClient } from "@libsql/client";
+import type { InValue } from "@libsql/client";
 
-mkdirSync("data", { recursive: true });
+const { TURSO_DATABASE_URL, TURSO_AUTH_TOKEN } = process.env;
 
-export const db = new DatabaseSync("data/empire.db");
+if (!TURSO_DATABASE_URL) mkdirSync("data", { recursive: true });
 
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  PRAGMA foreign_keys = ON;
+const client = createClient({
+  url: TURSO_DATABASE_URL || "file:data/local.db",
+  authToken: TURSO_AUTH_TOKEN,
+});
+
+export const db = {
+  exec: (sql: string) => client.executeMultiple(sql),
+  prepare: (sql: string) => {
+    const query = (args: InValue[]) => client.execute({ sql, args });
+
+    return {
+      get: async (...args: InValue[]) => (await query(args)).rows[0],
+      all: async (...args: InValue[]) => (await query(args)).rows,
+      run: async (...args: InValue[]) => void (await query(args)),
+    };
+  },
+};
+
+await db.exec(`
 
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY,
@@ -37,5 +54,13 @@ db.exec(`
     expires INTEGER NOT NULL,
     attempts INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (email, purpose)
+  );
+
+  CREATE TABLE IF NOT EXISTS images (name TEXT PRIMARY KEY, data BLOB NOT NULL);
+
+  CREATE TABLE IF NOT EXISTS limits (
+    key TEXT PRIMARY KEY,
+    count INTEGER NOT NULL,
+    reset INTEGER NOT NULL
   );
 `);

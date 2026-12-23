@@ -22,13 +22,13 @@ const transport = SMTP_HOST
     })
   : null;
 
-export function sendCode(email: string, code: string) {
+export async function sendCode(email: string, code: string) {
   if (!transport) {
     console.log(`[dev] code for ${email}: ${code}`);
     return;
   }
 
-  transport
+  await transport
     .sendMail({
       from: SMTP_USER,
       to: email,

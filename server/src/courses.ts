@@ -7,7 +7,7 @@
 import { validBody } from "./blogs.ts";
 import { db } from "./db.ts";
 
-db.exec(`
+await db.exec(`
   CREATE TABLE IF NOT EXISTS courses (
     id INTEGER PRIMARY KEY,
     slug TEXT NOT NULL UNIQUE,
@@ -69,11 +69,11 @@ function clean(raw: string) {
 // Routes
 // ============================================
 
-export function courses(
+export async function courses(
   route: string,
   me: Record<string, unknown>,
   field: Field,
-): [number, unknown] | null {
+): Promise<[number, unknown] | null> {
   const match = route.match(
     /^(GET|POST|PUT|DELETE) \/api\/(courses|discounts)(?:\/(\d+))?$/,
   );
@@ -93,28 +93,28 @@ export function courses(
 
     const sql = "UPDATE courses SET discount = ?";
 
-    if (scope === "all") db.prepare(sql).run(percent);
+    if (scope === "all") await db.prepare(sql).run(percent);
     else if (scope === "category") {
-      db.prepare(`${sql} WHERE category = ?`).run(percent, target);
+      await db.prepare(`${sql} WHERE category = ?`).run(percent, target);
     } else if (scope === "course") {
-      db.prepare(`${sql} WHERE slug = ?`).run(percent, target);
+      await db.prepare(`${sql} WHERE slug = ?`).run(percent, target);
     } else return [400, {}];
 
     return [200, {}];
   }
 
   if (method === "GET") {
-    return [200, db.prepare("SELECT * FROM courses ORDER BY id").all()];
+    return [200, await db.prepare("SELECT * FROM courses ORDER BY id").all()];
   }
 
   const old = id
-    ? db.prepare("SELECT data FROM courses WHERE id = ?").get(Number(id))
+    ? await db.prepare("SELECT data FROM courses WHERE id = ?").get(Number(id))
     : undefined;
 
   if (id && !old) return [404, {}];
 
   if (method === "DELETE" && id) {
-    db.prepare("DELETE FROM courses WHERE id = ?").run(Number(id));
+    await db.prepare("DELETE FROM courses WHERE id = ?").run(Number(id));
     return [200, {}];
   }
 
@@ -126,11 +126,11 @@ export function courses(
     return [400, {}];
   }
 
-  const taken = db.prepare("SELECT id FROM courses WHERE slug = ?").get(slug);
+  const taken = await db.prepare("SELECT id FROM courses WHERE slug = ?").get(slug);
   if (taken && taken.id !== Number(id)) return [409, {}];
 
   if (method === "PUT" && old) {
-    db.prepare(
+    await db.prepare(
       "UPDATE courses SET slug = ?, category = ?, data = ? WHERE id = ?",
     ).run(
       slug,
@@ -143,7 +143,7 @@ export function courses(
 
   if (method !== "POST" || id) return [404, {}];
 
-  db.prepare(
+  await db.prepare(
     "INSERT INTO courses (slug, category, data) VALUES (?, ?, ?)",
   ).run(slug, category, JSON.stringify(data));
   return [201, {}];
