@@ -25,19 +25,19 @@ const xpRanks = rankStages.map(({ label, minXP }) => ({
 
 const floaters = [
   {
-    label: "HTML & CSS",
+    label: "برنامه‌نویسی وب",
     variant: "primary",
     position: "-top-4 -start-2",
     delay: "0s",
   },
   {
-    label: "Python",
+    label: "نرم‌افزار",
     variant: "secondary",
     position: "top-1/2 -end-4",
     delay: "1.4s",
   },
   {
-    label: "Unity",
+    label: "بازی‌سازی",
     variant: "warning",
     position: "-bottom-3 start-10",
     delay: "2.8s",
