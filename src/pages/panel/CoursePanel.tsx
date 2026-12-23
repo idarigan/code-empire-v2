@@ -146,6 +146,16 @@ export default function CoursePanel() {
     );
   };
 
+  const single = (row: Row) => {
+    const value = window.prompt("درصد تخفیف (0 برای حذف)", String(row.discount));
+    if (value === null) return;
+
+    run(
+      () => api("/discounts", "POST", { scope: "course", target: row.slug, percent: value }),
+      "تخفیف اعمال شد",
+    );
+  };
+
   // ============================================
   // View
   // ============================================
@@ -187,6 +197,7 @@ export default function CoursePanel() {
                     <strong>{formatPrice(price)}</strong>
                   </p>
                   <div className="flex gap-2">
+                    <Button type="button" size="sm" variant="secondary" onClick={() => single(row)}>تخفیف</Button>
                     <Button type="button" size="sm" variant="glass" onClick={() => edit(row)}>ویرایش</Button>
                     <Button type="button" size="sm" variant="danger" onClick={() => remove(row)}>حذف</Button>
                   </div>
