@@ -75,12 +75,52 @@ export async function courses(
   field: Field,
 ): Promise<[number, unknown] | null> {
   const match = route.match(
-    /^(GET|POST|PUT|DELETE) \/api\/(courses|discounts)(?:\/(\d+))?$/,
+    /^(GET|POST|PUT|DELETE) \/api\/(courses|discounts|prices)(?:\/(\d+))?$/,
   );
   if (!match) return null;
 
   const [, method, resource, id] = match;
   if (me.role !== "admin" && me.role !== "instructor") return [403, {}];
+
+  if (resource === "prices") {
+    const percent = Number(field("percent") || NaN);
+    const scope = field("scope");
+
+    if (
+      method !== "POST" ||
+      !Number.isInteger(percent) ||
+      percent === 0 ||
+      percent < -90 ||
+      percent > 500 ||
+      (scope !== "all" && scope !== "category")
+    ) {
+      return [400, {}];
+    }
+
+    const factor = 1 + percent / 100;
+    const sql = `UPDATE courses SET data = json_set(
+      data,
+      '$.price', CAST(ROUND(json_extract(data, '$.price') * ?) AS INTEGER),
+      '$.classTypes', (
+        SELECT json_group_array(json(
+          CASE WHEN json_extract(value, '$.price') IS NULL THEN value
+          ELSE json_set(value, '$.price',
+            CAST(ROUND(json_extract(value, '$.price') * ?) AS INTEGER))
+          END
+        ))
+        FROM json_each(data, '$.classTypes')
+      )
+    )`;
+
+    if (scope === "all") await db.prepare(sql).run(factor, factor);
+    else {
+      await db
+        .prepare(`${sql} WHERE category = ?`)
+        .run(factor, factor, field("target"));
+    }
+
+    return [200, {}];
+  }
 
   if (resource === "discounts") {
     const percent = Number(field("percent") || NaN);
