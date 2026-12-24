@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge, Button, Card, Dropdown, Input, useToast } from "dara-ui";
 import { api, upload as send } from "@/lib/api";
 import BlockEditor from "./BlockEditor";
+import EditorShell from "./EditorShell";
 import type { Block } from "./BlockEditor";
 
 // ============================================
@@ -88,9 +89,9 @@ export default function BlogPanel({ role }: { role: "author" | "admin" }) {
     setForm(
       post
         ? { ...post, readTime: String(post.readTime), authorId: String(post.authorId ?? "") }
-        : empty,
+        : { ...empty, slug: `post-${Date.now().toString(36)}` },
     );
-    setBlocks(post ? JSON.parse(post.body) : []);
+    setBlocks(post ? JSON.parse(post.body) : [{ type: "text", value: "", caption: "" }]);
   };
 
   const save = async () => {
@@ -162,34 +163,31 @@ export default function BlogPanel({ role }: { role: "author" | "admin" }) {
       )}
 
       {open && (
-        <>
-          <Button type="button" variant="outline" className="self-start" onClick={() => setOpen(false)}>
-            بازگشت
-          </Button>
-      {text("title", "عنوان")}
-      {text("slug", "نشانی انگلیسی (my-first-post)", true)}
-      {text("excerpt", "خلاصه")}
-      {text("tags", "برچسب‌ها (با ویرگول جدا کن)")}
-      {text("readTime", "زمان مطالعه (دقیقه)", true)}
-      <Dropdown fullWidth label="دسته‌بندی" options={categories} value={form.category} onChange={(v) => set("category", v)} />
-      {role === "admin" && (
-        <div onPointerEnter={() => !writers.length && loadWriters()} onFocus={() => !writers.length && loadWriters()}>
-          <Dropdown fullWidth label="نویسنده" options={writers} value={form.authorId} onChange={(v) => set("authorId", v)} />
-        </div>
-      )}
-
-      <label className="text-sm">
-        تصویر بندانگشتی
-        <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => upload(e.target.files?.[0], (url) => set("thumbnail", url))} />
-      </label>
-      {form.thumbnail && <img src={form.thumbnail} alt="" className="max-h-40 self-start" />}
-
-      <BlockEditor blocks={blocks} setBlocks={setBlocks} />
-
-      <Button type="button" variant="primary" onClick={save}>
-        ذخیره مقاله
-      </Button>
-        </>
+        <EditorShell
+          title={form.title}
+          blocks={blocks}
+          onBack={() => setOpen(false)}
+          onSave={save}
+          side={
+            <>
+              <Dropdown fullWidth label="دسته‌بندی" options={categories} value={form.category} onChange={(v) => set("category", v)} />
+              {role === "admin" && (
+                <Dropdown fullWidth label="نویسنده" options={writers} value={form.authorId} onChange={(v) => set("authorId", v)} />
+              )}
+              <label className="cursor-pointer rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-primary)] p-3 text-center text-sm">
+                {form.thumbnail ? <img src={form.thumbnail} alt="" className="w-full rounded-[var(--radius-md)]" /> : "+ تصویر بندانگشتی"}
+                <input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(e) => upload(e.target.files?.[0], (url) => set("thumbnail", url))} />
+              </label>
+              {text("excerpt", "خلاصه")}
+              {text("tags", "برچسب‌ها (با ویرگول)")}
+              {text("readTime", "زمان مطالعه (دقیقه)", true)}
+              {text("slug", "نشانی انگلیسی", true)}
+            </>
+          }
+        >
+          <input dir="auto" className="w-full bg-transparent font-heading text-3xl font-bold leading-[1.8] outline-none" placeholder="عنوان مقاله..." value={form.title} onChange={(e) => set("title", e.target.value)} />
+          <BlockEditor blocks={blocks} setBlocks={setBlocks} />
+        </EditorShell>
       )}
     </Card>
   );

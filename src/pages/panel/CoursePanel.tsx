@@ -10,6 +10,7 @@ import { Textarea } from "@/components/Textarea";
 import { api, upload } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import BlockEditor from "./BlockEditor";
+import EditorShell from "./EditorShell";
 import type { Block } from "./BlockEditor";
 
 // ============================================
@@ -29,7 +30,6 @@ const classes = [
 ];
 
 const scopes = [
-  { value: "course", label: "دوره‌ی باز شده" },
   { value: "category", label: "دسته‌ی انتخاب شده" },
   { value: "all", label: "همه دوره‌ها" },
 ];
@@ -72,7 +72,7 @@ export default function CoursePanel() {
   const [category, setCategory] = useState("web");
   const [data, setData] = useState(emptyData);
   const [percent, setPercent] = useState("");
-  const [scope, setScope] = useState("course");
+  const [scope, setScope] = useState("all");
 
   const [open, setOpen] = useState(false);
 
@@ -100,9 +100,9 @@ export default function CoursePanel() {
   const edit = (row?: Row) => {
     setOpen(true);
     setId(row?.id ?? 0);
-    setSlug(row?.slug ?? "");
+    setSlug(row?.slug ?? `course-${Date.now().toString(36)}`);
     setCategory(row?.category ?? "web");
-    setData(row ? JSON.parse(row.data) : emptyData);
+    setData(row ? JSON.parse(row.data) : { ...emptyData, blocks: [{ type: "text", value: "", caption: "" }] });
   };
 
   const run = async (task: () => Promise<unknown>, done: string) => {
@@ -208,83 +208,74 @@ export default function CoursePanel() {
         </>
       )}
 
-      {scope === "category" && (
-        <Dropdown fullWidth label="دسته‌ی تخفیف" options={categories} value={category} onChange={setCategory} />
+      {!open && (
+        <div className="grid items-end gap-3 rounded-[var(--radius-md)] border border-[var(--color-border-secondary)] p-4 md:grid-cols-4">
+          <Input fullWidth dir="ltr" type="number" min={0} max={100} label="تخفیف گروهی (٪)" value={percent} onChange={(e) => setPercent(e.target.value)} />
+          <Dropdown fullWidth label="اعمال روی" options={scopes} value={scope} onChange={setScope} />
+          {scope === "category" && (
+            <Dropdown fullWidth label="دسته" options={categories} value={category} onChange={setCategory} />
+          )}
+          <Button type="button" variant="secondary" onClick={discount}>اعمال تخفیف</Button>
+        </div>
       )}
-      <Input fullWidth dir="ltr" type="number" min={0} max={100} label="درصد تخفیف (0 برای حذف)" value={percent} onChange={(e) => setPercent(e.target.value)} />
-      <Dropdown fullWidth label="اعمال روی" options={scopes} value={scope} onChange={setScope} />
-      <Button type="button" variant="secondary" onClick={discount}>اعمال تخفیف</Button>
 
       {open && (
-        <>
-          <Button type="button" variant="outline" className="self-start" onClick={() => { setOpen(false); setId(0); }}>
-            بازگشت
-          </Button>
-      <Dropdown fullWidth label="دسته‌بندی" options={categories} value={category} onChange={setCategory} />
-      <Input fullWidth dir="ltr" label="نشانی انگلیسی" value={slug} onChange={(e) => setSlug(e.target.value)} />
-      {text("title", "عنوان")}
-      {text("summary", "زیرعنوان")}
-      {text("prerequisite", "پیش‌نیاز")}
-      {count("price", "قیمت (تومان)")}
-      {count("sessions", "تعداد جلسه")}
-      {count("capacity", "ظرفیت")}
-      {count("enrolled", "شرکت‌کننده فعلی")}
+        <EditorShell
+          title={data.title}
+          blocks={data.blocks}
+          onBack={() => { setOpen(false); setId(0); }}
+          onSave={save}
+          side={
+            <>
+              <Dropdown fullWidth label="دسته‌بندی" options={categories} value={category} onChange={setCategory} />
+              <label className="cursor-pointer rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-primary)] p-3 text-center text-sm">
+                {data.logo ? <img src={data.logo} alt="" className="mx-auto h-24 object-contain" /> : "+ لوگوی دوره"}
+                <input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) upload(file).then((url) => set("logo", url)).catch(() => toast.error("آپلود نشد"));
+                }} />
+              </label>
+              {count("price", "قیمت (تومان)")}
+              {count("sessions", "تعداد جلسه")}
+              {count("capacity", "ظرفیت")}
+              {count("enrolled", "شرکت‌کننده فعلی")}
+              {text("prerequisite", "پیش‌نیاز")}
+              <span className="text-sm">نوع کلاس‌ها</span>
+              {classes.map((item) => {
+                const chosen = data.classTypes.find((c) => c.id === item.id);
+                return (
+                  <div key={item.id} className="flex flex-col gap-2">
+                    <Button type="button" size="sm" variant={chosen ? "primary" : "glass"} aria-pressed={Boolean(chosen)} onClick={() => set("classTypes", chosen ? data.classTypes.filter((c) => c !== chosen) : [...data.classTypes, { id: item.id }])}>
+                      {item.label}
+                    </Button>
+                    {chosen && (
+                      <Input fullWidth dir="ltr" type="number" min={0} label="قیمت جدا (اختیاری)" value={String(chosen.price ?? "")} onChange={(e) => set("classTypes", data.classTypes.map((c) => (c.id === item.id ? { id: c.id, price: e.target.value ? Number(e.target.value) : undefined } : c)))} />
+                    )}
+                  </div>
+                );
+              })}
+              <Input fullWidth dir="ltr" label="نشانی انگلیسی" value={slug} onChange={(e) => setSlug(e.target.value)} />
+            </>
+          }
+        >
+          <input dir="auto" className="w-full bg-transparent font-heading text-3xl font-bold leading-[1.8] outline-none" placeholder="عنوان دوره..." value={data.title} onChange={(e) => set("title", e.target.value)} />
+          {text("summary", "زیرعنوان")}
+          <Textarea label="معرفی دوره" value={data.overview} onChange={(e) => set("overview", e.target.value)} />
+          <Textarea label="چه چیزی یاد می‌گیری (هر خط یک مورد)" value={data.outcomes.join("\n")} onChange={(e) => set("outcomes", e.target.value.split("\n"))} />
 
-      <label className="text-sm">
-        لوگو
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) upload(file).then((url) => set("logo", url)).catch(() => toast.error("آپلود نشد"));
-          }}
-        />
-      </label>
-      {data.logo && <img src={data.logo} alt="" className="h-20 self-start" />}
+          <h3 className="font-heading font-bold">محتوای دوره</h3>
+          <BlockEditor blocks={data.blocks} setBlocks={setBlocks} />
 
-      {classes.map((item) => {
-        const chosen = data.classTypes.find((c) => c.id === item.id);
-        return (
-          <div key={item.id} className="flex items-end gap-2">
-            <Button
-              type="button"
-              variant={chosen ? "primary" : "glass"}
-              aria-pressed={Boolean(chosen)}
-              onClick={() => set("classTypes", chosen ? data.classTypes.filter((c) => c !== chosen) : [...data.classTypes, { id: item.id }])}
-            >
-              {item.label}
-            </Button>
-            {chosen && (
-              <Input
-                dir="ltr"
-                type="number"
-                min={0}
-                label="قیمت جدا (اختیاری)"
-                value={String(chosen.price ?? "")}
-                onChange={(e) => set("classTypes", data.classTypes.map((c) => c.id === item.id ? { id: c.id, price: e.target.value ? Number(e.target.value) : undefined } : c))}
-              />
-            )}
-          </div>
-        );
-      })}
-
-      <Textarea label="معرفی دوره" value={data.overview} onChange={(e) => set("overview", e.target.value)} />
-      <Textarea label="چه چیزی یاد می‌گیری (هر خط یک مورد)" value={data.outcomes.join("\n")} onChange={(e) => set("outcomes", e.target.value.split("\n"))} />
-
-      <BlockEditor blocks={data.blocks} setBlocks={setBlocks} />
-
-      {data.faq.map((item, i) => (
-        <div key={i} className="flex flex-col gap-2">
-          <Input fullWidth label="پرسش" value={item.question} onChange={(e) => set("faq", data.faq.map((f, j) => (j === i ? { ...f, question: e.target.value } : f)))} />
-          <Textarea label="پاسخ" value={item.answer} onChange={(e) => set("faq", data.faq.map((f, j) => (j === i ? { ...f, answer: e.target.value } : f)))} />
-          <Button type="button" size="sm" variant="danger" onClick={() => set("faq", data.faq.filter((_, j) => j !== i))}>حذف پرسش</Button>
-        </div>
-      ))}
-      <Button type="button" size="sm" variant="glass" onClick={() => set("faq", [...data.faq, { question: "", answer: "" }])}>+ پرسش</Button>
-
-      <Button type="button" variant="primary" onClick={save}>ذخیره دوره</Button>
-        </>
+          <h3 className="font-heading font-bold">پرسش‌های متداول</h3>
+          {data.faq.map((item, i) => (
+            <Card key={i} padding="md" className="flex flex-col gap-2">
+              <Input fullWidth label="پرسش" value={item.question} onChange={(e) => set("faq", data.faq.map((f, j) => (j === i ? { ...f, question: e.target.value } : f)))} />
+              <Textarea label="پاسخ" value={item.answer} onChange={(e) => set("faq", data.faq.map((f, j) => (j === i ? { ...f, answer: e.target.value } : f)))} />
+              <Button type="button" size="sm" variant="danger" className="self-start" onClick={() => set("faq", data.faq.filter((_, j) => j !== i))}>حذف پرسش</Button>
+            </Card>
+          ))}
+          <Button type="button" size="sm" variant="glass" onClick={() => set("faq", [...data.faq, { question: "", answer: "" }])}>+ پرسش</Button>
+        </EditorShell>
       )}
     </Card>
   );
