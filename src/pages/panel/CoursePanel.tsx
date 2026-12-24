@@ -156,6 +156,21 @@ export default function CoursePanel() {
     );
   };
 
+  const reprice = (direction: 1 | -1) => {
+    const value = Number(percent);
+    if (!Number.isInteger(value) || value <= 0) return toast.error("یک درصد صحیح وارد کن");
+
+    const where =
+      scope === "all" ? "همه دوره‌ها" : categories.find((c) => c.value === category)?.label;
+    const action = direction > 0 ? "افزایش" : "کاهش";
+    if (!window.confirm(`${action} دائمی ${value}٪ قیمت ${where}؟`)) return;
+
+    run(
+      () => api("/prices", "POST", { scope, target: category, percent: String(value * direction) }),
+      "قیمت‌ها تغییر کرد",
+    );
+  };
+
   // ============================================
   // View
   // ============================================
@@ -210,12 +225,16 @@ export default function CoursePanel() {
 
       {!open && (
         <div className="grid items-end gap-3 rounded-[var(--radius-md)] border border-[var(--color-border-secondary)] p-4 md:grid-cols-4">
-          <Input fullWidth dir="ltr" type="number" min={0} max={100} label="تخفیف گروهی (٪)" value={percent} onChange={(e) => setPercent(e.target.value)} />
+          <Input fullWidth dir="ltr" type="number" min={0} max={100} label="درصد" value={percent} onChange={(e) => setPercent(e.target.value)} />
           <Dropdown fullWidth label="اعمال روی" options={scopes} value={scope} onChange={setScope} />
           {scope === "category" && (
             <Dropdown fullWidth label="دسته" options={categories} value={category} onChange={setCategory} />
           )}
           <Button type="button" variant="secondary" onClick={discount}>اعمال تخفیف</Button>
+          <div className="flex flex-wrap gap-2 md:col-span-full">
+            <Button type="button" variant="outline" onClick={() => reprice(1)}>افزایش قیمت</Button>
+            <Button type="button" variant="outline" onClick={() => reprice(-1)}>کاهش قیمت</Button>
+          </div>
         </div>
       )}
 
