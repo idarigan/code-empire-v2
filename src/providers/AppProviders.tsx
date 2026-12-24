@@ -20,7 +20,7 @@ import { MoonIcon, SunIcon } from "@/components/icons";
 // ============================================
 
 const languages: LanguageOption[] = [
-  { value: "fa", label: "فارسی", dir: "rtl" },
+  { value: "fa", label: "پارسی", dir: "rtl" },
 ];
 
 const themes: ThemeOption[] = [

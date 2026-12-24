@@ -17,7 +17,7 @@ export const contactHero = {
 export const channels = {
   phone: { label: "تلفن", action: "تماس" },
   email: { label: "ایمیل", action: "ارسال ایمیل" },
-  telegram: { label: "پشتیبانی تلگرام", action: "گفتگو" },
+  telegram: { label: "پشتیبانی تلگرام", action: "چت" },
   hours: { label: "ساعات کاری" },
   copy: "کپی",
   copied: "کپی شد",

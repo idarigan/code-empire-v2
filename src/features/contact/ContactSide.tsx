@@ -11,6 +11,7 @@ import {
   CheckIcon,
   InstagramIcon,
   ScrollReveal,
+  TelegramIcon,
   YoutubeIcon,
 } from "dara-ui";
 import { MapPinIcon, SendIcon } from "@/components/icons";
@@ -27,7 +28,7 @@ type IconType = ComponentType<{ className?: string }>;
 const socialIcons: Record<string, IconType> = {
   youtube: YoutubeIcon,
   instagram: InstagramIcon,
-  telegram: SendIcon,
+  telegram: TelegramIcon,
 };
 
 const socials = [

@@ -50,4 +50,8 @@ export const contactInfo = {
 export const socialLinks = [
   { platform: "youtube", url: "https://m.youtube.com/@EmpireOfCodes" },
   { platform: "instagram", url: "https://www.instagram.com/codeempire/" },
+  {
+    platform: "telegram",
+    url: "https://t.me/codeempire",
+  },
 ];

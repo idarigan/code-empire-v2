@@ -46,7 +46,7 @@ export const footerGroups: FooterGroup[] = [
 
 export const footer = {
   tagline:
-    "آکادمی برنامه‌نویسی فارسی - از صفر تا پیشرفته، در کنار بهترین اساتید ایران.",
+    "آکادمی برنامه‌نویسی پارسی از صفر تا پیشرفته، در کنار بهترین اساتید ایران.",
   contactTitle: "تماس سریع",
   copyright: (year: string) =>
     `© ${year} - تمام حقوق برای امپراتوری کد محفوظ است.`,

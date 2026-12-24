@@ -5,7 +5,13 @@
  */
 
 import { Outlet } from "react-router-dom";
-import { NoiseOverlay, Particles, SocialMedia } from "dara-ui";
+import {
+  AuroraBlobs,
+  GlowBackdrop,
+  NoiseOverlay,
+  Particles,
+  SocialMedia,
+} from "dara-ui";
 import { socialLinks } from "@/config/site";
 import { ScrollToTop } from "./ScrollToTop";
 import { SiteFooter } from "./SiteFooter";
@@ -15,7 +21,7 @@ export function RootLayout() {
   return (
     <div className="route-container">
       <NoiseOverlay />
-      <Particles opacity={0.4} count={300} blur={1} />
+      <GlowBackdrop opacity={80} blur={120} />
       <ScrollToTop />
       <SiteNavbar />
 
