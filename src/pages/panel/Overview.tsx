@@ -34,10 +34,10 @@ export default function Overview({ user }: { user: User }) {
   return (
     <div className="flex flex-col gap-5">
       <Card glow="primary" padding="lg" className="flex flex-wrap items-center gap-5">
-        <Avatar fallbackText={user.name} size="xl" glow="primary" bordered />
+        <Avatar src={user.avatar || undefined} fallbackText={user.displayName || user.name} size="xl" glow="primary" bordered />
         <div className="flex min-w-0 flex-col items-start gap-2">
           <h1 className="text-gradient-hero font-heading text-3xl font-bold leading-[1.6]">
-            سلام، {user.name}
+            سلام، {user.displayName || user.name}
           </h1>
           <Badge variant="primary" glow>{roles[user.role]}</Badge>
           <span dir="ltr" className="text-sm text-[var(--color-text-tertiary)]">{user.email}</span>

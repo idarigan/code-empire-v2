@@ -5,6 +5,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import type * as React from "react";
 import { Badge, Button, Card, Dropdown, Input, useToast } from "dara-ui";
 import { api, upload as send } from "@/lib/api";
 import BlockEditor from "./BlockEditor";
@@ -40,7 +41,7 @@ type Post = Omit<typeof empty, "readTime" | "authorId"> & {
 export default function BlogPanel({ role }: { role: "author" | "admin" }) {
   const toast = useToast();
   const [posts, setPosts] = useState<Post[]>([]);
-  const [writers, setWriters] = useState<{ value: string; label: string }[]>([]);
+  const [writers, setWriters] = useState<{ value: string; label: string; icon?: React.ReactNode }[]>([]);
   const [form, setForm] = useState(empty);
   const [blocks, setBlocks] = useState<Block[]>([]);
 
@@ -54,12 +55,16 @@ export default function BlogPanel({ role }: { role: "author" | "admin" }) {
 
   const loadWriters = () => {
     if (role !== "admin") return;
-    api<{ id: number; name: string; role: string }[]>("/users")
+    api<{ id: number; name: string; displayName: string; avatar: string; role: string }[]>("/users")
       .then((users) =>
         setWriters(
           users
             .filter((u) => u.role !== "instructor")
-            .map((u) => ({ value: String(u.id), label: u.name })),
+            .map((u) => ({
+              value: String(u.id),
+              label: u.displayName || u.name,
+              icon: u.avatar ? <img src={u.avatar} alt="" className="h-5 w-5 rounded-full object-cover" /> : undefined,
+            })),
         ),
       )
       .catch(() => toast.error("فهرست نویسنده‌ها دریافت نشد"));

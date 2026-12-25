@@ -48,6 +48,8 @@ interface BlockEditorProps {
 export default function BlockEditor({ blocks, setBlocks }: BlockEditorProps) {
   const toast = useToast();
   const [menu, setMenu] = useState<number | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  const pickAt = useRef(0);
   const selection = useRef({ index: -1, start: 0, end: 0 });
 
   const patch = (index: number, data: Partial<Block>) =>
@@ -75,8 +77,10 @@ export default function BlockEditor({ blocks, setBlocks }: BlockEditorProps) {
     if (!file) return;
     try {
       insert(at, { type: "image", value: await upload(file), caption: "" });
-    } catch {
-      toast.error("تصویر png یا jpg یا webp تا 2 مگابایت");
+    } catch (error) {
+      toast.error(
+        `آپلود نشد (${(error as Error).message}). تصویر png یا jpg یا webp تا 2 مگابایت`,
+      );
     }
   };
 
@@ -108,10 +112,17 @@ export default function BlockEditor({ blocks, setBlocks }: BlockEditorProps) {
               {kinds[type]}
             </Button>
           ))}
-          <label className="cursor-pointer rounded-full border border-[var(--color-border-primary)] px-4 py-1.5 text-sm">
-            {kinds.image}
-            <input type="file" hidden accept="image/png,image/jpeg,image/webp" onChange={(e) => addImage(at, e.target.files?.[0])} />
-          </label>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              pickAt.current = at;
+              picker.current?.click();
+            }}
+          >
+            🖼 {kinds.image}
+          </Button>
           <Button type="button" size="sm" variant="outline" onClick={() => setMenu(null)}>✕</Button>
         </>
       ) : (
@@ -179,6 +190,16 @@ export default function BlockEditor({ blocks, setBlocks }: BlockEditorProps) {
         </div>
       ))}
       {inserter(blocks.length)}
+      <input
+        ref={picker}
+        type="file"
+        hidden
+        accept="image/png,image/jpeg,image/webp"
+        onChange={(e) => {
+          addImage(pickAt.current, e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
     </div>
   );
 }

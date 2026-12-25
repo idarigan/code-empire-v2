@@ -5,9 +5,9 @@
  */
 
 import { useState } from "react";
-import { Button, Card, Input, useToast } from "dara-ui";
+import { Avatar, Button, Card, Input, useToast } from "dara-ui";
 import { Textarea } from "@/components/Textarea";
-import { api } from "@/lib/api";
+import { api, upload } from "@/lib/api";
 import type { User } from "./types";
 
 interface ProfileProps {
@@ -18,6 +18,8 @@ interface ProfileProps {
 export default function Profile({ user, onChange }: ProfileProps) {
   const toast = useToast();
   const [name, setName] = useState(user.name);
+  const [displayName, setDisplayName] = useState(user.displayName);
+  const [avatar, setAvatar] = useState(user.avatar);
   const [bio, setBio] = useState(user.bio);
   const [email, setEmail] = useState("");
   const [secret, setSecret] = useState("");
@@ -34,8 +36,8 @@ export default function Profile({ user, onChange }: ProfileProps) {
 
   const save = () =>
     run(async () => {
-      await api("/me", "PUT", { name, bio });
-      onChange({ ...user, name, bio });
+      await api("/me", "PUT", { name, bio, displayName, avatar });
+      onChange({ ...user, name, bio, displayName, avatar });
       toast.success("پروفایل ذخیره شد");
     });
 
@@ -59,7 +61,27 @@ export default function Profile({ user, onChange }: ProfileProps) {
     <div className="grid items-start gap-5 xl:grid-cols-2">
       <Card glow="primary" padding="lg" className="flex flex-col gap-4">
         <h2 className="font-heading text-xl font-bold">مشخصات</h2>
+        <div className="flex flex-wrap items-center gap-4">
+          <Avatar src={avatar || undefined} fallbackText={displayName || name} size="xl" bordered />
+          <label className="cursor-pointer text-sm text-[var(--color-primary)]">
+            انتخاب عکس (اختیاری)
+            <input
+              type="file"
+              hidden
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) run(async () => setAvatar(await upload(file)));
+              }}
+            />
+          </label>
+          {avatar && (
+            <Button type="button" size="sm" variant="outline" onClick={() => setAvatar("")}>حذف عکس</Button>
+          )}
+        </div>
         <Input fullWidth label="نام" value={name} onChange={(e) => setName(e.target.value)} />
+        <Input fullWidth label="نام نمایشی" maxLength={80} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
         <Textarea label="درباره من" maxLength={500} value={bio} onChange={(e) => setBio(e.target.value)} />
         <Button type="button" variant="primary" onClick={save}>ذخیره</Button>
       </Card>

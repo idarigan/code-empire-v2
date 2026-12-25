@@ -5,7 +5,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, Dropdown, Input, useToast } from "dara-ui";
+import { Avatar, Button, Card, Dropdown, Input, useToast } from "dara-ui";
 import { api } from "@/lib/api";
 
 interface Member {
@@ -13,6 +13,8 @@ interface Member {
   email: string;
   name: string;
   role: string;
+  displayName: string;
+  avatar: string;
 }
 
 const roles = [
@@ -68,8 +70,9 @@ export default function UsersPanel() {
         .filter((user) => user.role !== "admin")
         .map((user) => (
           <div key={user.id} className="flex items-center justify-between gap-3 text-sm">
-            <span>
-              {user.name} ({roles.find((r) => r.value === user.role)?.label})
+            <Avatar src={user.avatar || undefined} fallbackText={user.displayName || user.name} size="sm" />
+            <span className="flex-1">
+              {user.displayName || user.name} ({roles.find((r) => r.value === user.role)?.label})
             </span>
             <Button type="button" size="sm" variant="danger" onClick={() => remove(user)}>
               حذف
