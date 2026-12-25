@@ -37,7 +37,6 @@ export function Hero() {
 
       <div className="mx-auto w-full max-w-7xl px-5 md:px-10">
         <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-          {/* ---------- Copy ---------- */}
           <div className="flex min-w-0 flex-col items-start gap-6">
             <ScrollReveal animation="fade-down">
               <Badge variant="primary" glow>
@@ -78,7 +77,7 @@ export function Hero() {
             </ScrollReveal>
 
             <ScrollReveal animation="fade-up" delay={260}>
-              <div className="flex w-full flex-col gap-3 sm:flex-row">
+              <div className="flex w-full gap-3">
                 <Button
                   variant="primary"
                   size="lg"

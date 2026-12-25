@@ -64,3 +64,11 @@ await db.exec(`
     reset INTEGER NOT NULL
   );
 `);
+
+for (const column of ["displayName", "avatar"]) {
+  await db
+    .exec(`ALTER TABLE users ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`)
+    .catch((error) => {
+      if (!String(error).includes("duplicate column")) throw error;
+    });
+}

@@ -82,7 +82,7 @@ const tokenOf = (req: IncomingMessage) =>
 const currentUser = async (req: IncomingMessage) =>
   await db
     .prepare(
-      `SELECT u.id, u.email, u.name, u.bio, u.role FROM sessions s
+      `SELECT u.id, u.email, u.name, u.bio, u.role, u.displayName, u.avatar FROM sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.token = ? AND s.expires > ?`,
     )
@@ -112,7 +112,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     return send(res, 200, {
       posts: await db
         .prepare(
-          `SELECT p.*, u.name AS writer FROM posts p
+          `SELECT p.*, COALESCE(NULLIF(u.displayName, ''), u.name) AS writer FROM posts p
            LEFT JOIN users u ON u.id = p.authorId`,
         )
         .all(),
@@ -199,11 +199,17 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
 
   if (route === "PUT /api/me") {
     const name = field("name", 80);
+    const avatar = field("avatar");
     if (name.length < 2) return send(res, 400);
+    if (avatar && !/^\/api\/images\/[a-f0-9]{32}\.(png|jpg|webp)$/.test(avatar)) {
+      return send(res, 400);
+    }
 
-    await db.prepare("UPDATE users SET name = ?, bio = ? WHERE id = ?").run(
+    await db.prepare("UPDATE users SET name = ?, bio = ?, displayName = ?, avatar = ? WHERE id = ?").run(
       name,
       field("bio", 500),
+      field("displayName", 80),
+      avatar,
       me.id,
     );
     return send(res, 200);
@@ -262,7 +268,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     return send(
       res,
       200,
-      await db.prepare("SELECT id, email, name, role FROM users").all(),
+      await db.prepare("SELECT id, email, name, role, displayName, avatar FROM users").all(),
     );
   }
 
