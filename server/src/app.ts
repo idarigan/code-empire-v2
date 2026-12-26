@@ -25,7 +25,7 @@ const { APP_ORIGIN, ADMIN_EMAIL, NODE_ENV, TRUST_PROXY } =
 
 const secure = NODE_ENV === "production";
 const COOKIE = secure ? "__Host-session" : "session";
-const SESSION_MS = 8 * 60 * 60_000;
+const SESSION_MS = 400 * 24 * 60 * 60_000;
 
 if (!APP_ORIGIN || !ADMIN_EMAIL) {
   throw new Error("APP_ORIGIN and ADMIN_EMAIL are required");
@@ -195,7 +195,15 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   const me = await currentUser(req);
   if (!me) return send(res, 401);
 
-  if (route === "GET /api/me") return send(res, 200, me);
+  if (route === "GET /api/me") {
+    const token = tokenOf(req);
+
+    await db
+      .prepare("UPDATE sessions SET expires = ? WHERE token = ?")
+      .run(Date.now() + SESSION_MS, sha256(token));
+    setCookie(res, token, SESSION_MS / 1000);
+    return send(res, 200, me);
+  }
 
   if (route === "PUT /api/me") {
     const name = field("name", 80);
