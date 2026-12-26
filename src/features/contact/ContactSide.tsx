@@ -24,8 +24,6 @@ import { buildMapsEmbedUrl, buildMapsUrl } from "@/lib/contact";
 
 type IconType = ComponentType<{ className?: string }>;
 
-const TELEGRAM_CHANNEL = "https://t.me/codeempire";
-
 const socialIcons: Record<string, IconType> = {
   youtube: YoutubeIcon,
   instagram: InstagramIcon,
