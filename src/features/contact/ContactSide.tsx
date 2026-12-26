@@ -11,7 +11,6 @@ import {
   CheckIcon,
   InstagramIcon,
   ScrollReveal,
-  TelegramIcon,
   YoutubeIcon,
 } from "dara-ui";
 import { MapPinIcon, SendIcon } from "@/components/icons";
@@ -25,16 +24,13 @@ import { buildMapsEmbedUrl, buildMapsUrl } from "@/lib/contact";
 
 type IconType = ComponentType<{ className?: string }>;
 
+const TELEGRAM_CHANNEL = "https://t.me/codeempire";
+
 const socialIcons: Record<string, IconType> = {
   youtube: YoutubeIcon,
   instagram: InstagramIcon,
-  telegram: TelegramIcon,
+  telegram: SendIcon,
 };
-
-const socials = [
-  ...socialLinks,
-  { platform: "telegram", url: contactInfo.telegram },
-];
 
 // ============================================
 // Location
@@ -91,7 +87,7 @@ function SocialCard() {
       </h3>
 
       <div className="flex flex-wrap gap-2">
-        {socials.map((item) => {
+        {socialLinks.map((item) => {
           const Icon = socialIcons[item.platform] ?? SendIcon;
 
           return (
