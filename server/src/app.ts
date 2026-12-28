@@ -11,6 +11,7 @@ import { images, posts } from "./blogs.ts";
 import { courses } from "./courses.ts";
 import { db } from "./db.ts";
 import { sendCode } from "./mail.ts";
+import { register } from "./register.ts";
 import {
   allow,
   checkAdminKey,
@@ -139,6 +140,14 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   }
 
   // ---------- Public ----------
+
+  if (route === "POST /api/register") {
+    const ip =
+      TRUST_PROXY === "1"
+        ? String(req.headers["x-real-ip"])
+        : String(req.socket.remoteAddress);
+    return send(res, await register(field, ip));
+  }
 
   if (route === "POST /api/auth/login") {
     const user = await findUser(email);

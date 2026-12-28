@@ -7,10 +7,11 @@
 import { useNavigate } from "react-router-dom";
 import { Badge, Button, Card, Progress, ScrollReveal } from "dara-ui";
 import { SendIcon } from "@/components/icons";
-import { contactInfo } from "@/config/site";
 import type { Course, CourseClassOffering } from "@/config/courses";
+import { courseText } from "@/content/courses";
 import { coursePage } from "@/content/coursesPage";
 import { coursesSection, journey } from "@/content/home";
+import { telegramRegister } from "@/content/register";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { getCapacity } from "@/lib/courses";
 import type { CapacityState } from "@/lib/courses";
@@ -89,17 +90,26 @@ export function EnrollPanel({ course }: { course: Course }) {
         {/* ---------- Actions ---------- */}
         <div className="flex flex-col gap-3">
           <Button
-            as="a"
-            href={contactInfo.telegram}
-            target="_blank"
-            rel="noopener noreferrer"
             variant="primary"
             size="lg"
             glow="primary"
             fullWidth
+            onClick={() => navigate(`/register?course=${course.slug}`)}
+          >
+            ثبت‌نام
+          </Button>
+          <Button
+            as="a"
+            href={telegramRegister.link(
+              courseText[course.slug]?.title ?? course.slug,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="secondary"
+            fullWidth
             leftIcon={<SendIcon className="h-4 w-4" />}
           >
-            {coursePage.enroll}
+            {telegramRegister.button}
           </Button>
           <Button
             variant="outline"

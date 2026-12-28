@@ -37,3 +37,20 @@ export async function sendCode(email: string, code: string) {
     })
     .catch((error) => console.error("Mail failed", error));
 }
+
+export async function sendRegistration(text: string, replyTo?: string) {
+  const to = process.env.REGISTER_TO || process.env.ADMIN_EMAIL;
+
+  if (!transport) {
+    console.log(`[dev] registration for ${to}:\n${text}`);
+    return;
+  }
+
+  await transport.sendMail({
+    from: SMTP_USER,
+    to,
+    replyTo,
+    subject: "درخواست ثبت‌نام جدید",
+    text,
+  });
+}

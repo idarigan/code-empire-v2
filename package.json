@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@libsql/client": "^0.15.15",
-    "dara-ui": "file:vendor/dara-ui-0.9.0.tgz",
+    "dara-ui": "^0.9.3",
     "nodemailer": "^7.0.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -25,7 +25,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
-    "esbuild": "^0.25.12",
+    "esbuild": "^0.28.0",
     "eslint": "^10.14.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",

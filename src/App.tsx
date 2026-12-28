@@ -16,6 +16,7 @@ import CoursesPage from "@/pages/CoursesPage";
 import GuidePage from "@/pages/GuidePage";
 import HomePage from "@/pages/HomePage";
 import PolicyPage from "@/pages/PolicyPage";
+import RegisterPage from "@/pages/RegisterPage";
 import LoginPage from "@/pages/panel/LoginPage";
 import PanelPage from "@/pages/panel/PanelPage";
 
@@ -36,6 +37,7 @@ function App() {
             <Route path="blog/:slug" element={<ArticlePage />} />
             <Route path="courses" element={<CoursesPage />} />
             <Route path="courses/:slug" element={<CoursePage />} />
+            <Route path="register" element={<RegisterPage />} />
           </Route>
         </Routes>
       </BrowserRouter>
