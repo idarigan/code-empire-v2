@@ -5,8 +5,14 @@
  */
 
 import { Outlet } from "react-router-dom";
-import { AuroraBlobs, NoiseOverlay, Particles, SocialMedia } from "dara-ui";
+import {
+  AnnouncementBanner,
+  NoiseOverlay,
+  Particles,
+  SocialMedia,
+} from "dara-ui";
 import { socialLinks } from "@/config/site";
+import { announcement } from "@/lib/content";
 import { ScrollToTop } from "./ScrollToTop";
 import { SiteFooter } from "./SiteFooter";
 import { SiteNavbar } from "./SiteNavbar";
@@ -16,8 +22,18 @@ export function RootLayout() {
     <div className="route-container">
       <NoiseOverlay />
       <Particles opacity={0.4} count={300} blur={1} />
-      <AuroraBlobs />
       <ScrollToTop />
+      {announcement && announcement.expires > Date.now() && (
+        <AnnouncementBanner
+          id={announcement.id}
+          title={announcement.title}
+          description={announcement.description}
+          badge={announcement.badge}
+          image={announcement.image || undefined}
+          href={announcement.href}
+          actionLabel={announcement.actionLabel}
+        />
+      )}
       <SiteNavbar />
 
       <main className="relative z-10 flex-1">

@@ -22,6 +22,7 @@ import type { SidebarGroup } from "dara-ui";
 import { Brand } from "@/components/Brand";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { api } from "@/lib/api";
+import AnnouncementPanel from "./AnnouncementPanel";
 import BlogPanel from "./BlogPanel";
 import CoursePanel from "./CoursePanel";
 import Overview from "./Overview";
@@ -81,7 +82,8 @@ export default function PanelPage() {
       ? [{ id: "courses", label: "دوره‌ها", icon: <FolderIcon />, content: page(<CoursePanel />) }]
       : []),
     ...(user.role === "admin"
-      ? [{ id: "users", label: "کاربران", icon: <UserIcon />, content: page(<UsersPanel />) }]
+      ? [{ id: "banner", label: "اطلاعیه", icon: <HomeIcon />, content: page(<AnnouncementPanel />) },
+         { id: "users", label: "کاربران", icon: <UserIcon />, content: page(<UsersPanel />) }]
       : []),
   ];
 

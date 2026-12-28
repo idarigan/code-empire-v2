@@ -20,6 +20,19 @@ interface Block {
 
 type Row = Record<string, string> & { discount: number; readTime: number };
 
+export interface Announcement {
+  id: string;
+  title: string;
+  description: string;
+  badge: string;
+  actionLabel: string;
+  href: string;
+  image: string;
+  expires: number;
+}
+
+export let announcement: Announcement | null = null;
+
 // ============================================
 // Blocks
 // ============================================
@@ -27,10 +40,8 @@ type Row = Record<string, string> & { discount: number; readTime: number };
 function toSections(blocks: Block[]): ContentSection[] {
   const sections: ContentSection[] = [];
 
-  for (const { type, value } of blocks) {
+  for (const { type, value: text } of blocks) {
     if (type === "image") continue;
-
-    const text = value.replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)");
 
     if (type === "heading" || !sections.length) sections.push({});
     const section = sections[sections.length - 1];
@@ -48,7 +59,13 @@ function toSections(blocks: Block[]): ContentSection[] {
 // ============================================
 
 export async function loadContent() {
-  const data = await api<{ posts: Row[]; courses: Row[] }>("/public");
+  const data = await api<{
+    posts: Row[];
+    courses: Row[];
+    announcement: Announcement | null;
+  }>("/public");
+
+  announcement = data.announcement;
 
   if (data.posts.length) {
     const next: Article[] = data.posts.map((row) => {
