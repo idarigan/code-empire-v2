@@ -6,6 +6,7 @@
 
 import { randomBytes } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { activeAnnouncement, announcements } from "./announcement.ts";
 import { images, posts } from "./blogs.ts";
 import { courses } from "./courses.ts";
 import { db } from "./db.ts";
@@ -117,6 +118,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
         )
         .all(),
       courses: await db.prepare("SELECT * FROM courses ORDER BY id").all(),
+      announcement: await activeAnnouncement(),
     });
   }
 
@@ -267,6 +269,9 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     );
     return send(res, 200);
   }
+
+  const banner = await announcements(route, me, field);
+  if (banner) return send(res, ...banner);
 
   // ---------- Admin only ----------
 
