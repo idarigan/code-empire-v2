@@ -7,7 +7,15 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Button, Card, Dropdown, Input, Progress, useToast } from "dara-ui";
+import {
+  Button,
+  Card,
+  Dropdown,
+  Input,
+  Progress,
+  SuccessIcon,
+  useToast,
+} from "dara-ui";
 import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/Section";
 import { Textarea } from "@/components/Textarea";
@@ -118,20 +126,18 @@ export default function RegisterPage() {
         <Card glow="primary" padding="lg" className="mx-auto max-w-2xl">
           {done ? (
             <div className="flex flex-col items-center gap-4 py-8 text-center">
-              <span className="text-6xl">🎉</span>
+              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-[var(--color-primary-solid)] text-white shadow-[var(--shadow-glow-primary)]">
+                <SuccessIcon className="h-10 w-10" />
+              </span>
               <h2 className="text-gradient-primary font-heading text-3xl font-bold">
                 درخواستت ثبت شد
               </h2>
               <p className="text-sm text-[var(--color-text-secondary)]">
-                به‌زودی برای هماهنگی با تو تماس می‌گیریم.
+                به‌زودی برای هماهنگی باهات تماس می‌گیریم.
               </p>
             </div>
           ) : (
-            <form
-              onSubmit={next}
-              noValidate
-              className="flex flex-col gap-6"
-            >
+            <form onSubmit={next} noValidate className="flex flex-col gap-6">
               <ol className="flex justify-between">
                 {steps.map((label, i) => (
                   <li
@@ -250,7 +256,12 @@ export default function RegisterPage() {
                     قبلی
                   </Button>
                 )}
-                <Button type="submit" variant="primary" fullWidth loading={busy}>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  fullWidth
+                  loading={busy}
+                >
                   {step < 2 ? "بعدی" : "ارسال درخواست"}
                 </Button>
               </div>

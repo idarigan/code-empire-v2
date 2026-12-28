@@ -6,7 +6,7 @@ export const registerHero = {
   metaTitle: "ثبت‌نام",
   eyebrow: "ثبت‌نام",
   title: "درخواست ثبت‌نام در دوره",
-  subtitle: "سه قدم کوتاه؛ بعد از آن پشتیبانی با تو تماس می‌گیرد.",
+  subtitle: "سه تا قدم کوتاه، بعدش پشتیبانی باهات تماس می‌گیره.",
 };
 
 // ============================================
@@ -14,9 +14,9 @@ export const registerHero = {
 // ============================================
 
 export const telegramRegister = {
-  button: "ثبت‌نام از طریق تلگرام",
+  button: "ثبت‌نام از راه تلگرام",
   link: (course: string) =>
     `https://t.me/codeempire_support?text=${encodeURIComponent(
-      `سلام، می‌خواهم در دوره‌ی «${course}» ثبت‌نام کنم.`,
+      `درود👋\n می‌خوام توی دوره‌ی *${course}* ثبت‌نام کنم.`,
     )}`,
 };
