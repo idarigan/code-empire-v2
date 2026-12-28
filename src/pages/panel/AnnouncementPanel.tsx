@@ -5,6 +5,7 @@
  */
 
 import { useEffect, useState } from "react";
+import type { ComponentProps } from "react";
 import { AnnouncementBanner, Button, Card, Input, useToast } from "dara-ui";
 import { api, upload } from "@/lib/api";
 
@@ -35,6 +36,10 @@ export default function AnnouncementPanel() {
       .catch(() => toast.error("اطلاعیه دریافت نشد"));
   }, []);
 
+  // ============================================
+  // Actions
+  // ============================================
+
   const set = (key: keyof typeof empty, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
@@ -60,11 +65,15 @@ export default function AnnouncementPanel() {
     }
   };
 
+  // ============================================
+  // View
+  // ============================================
+
   const text = (key: keyof typeof empty, label: string, type = "text") => (
     <Input
       fullWidth
       dir={key === "href" || key === "expires" ? "ltr" : "rtl"}
-      type={type}
+      type={type as ComponentProps<typeof Input>["type"]}
       label={label}
       value={form[key]}
       onChange={(e) => set(key, e.target.value)}

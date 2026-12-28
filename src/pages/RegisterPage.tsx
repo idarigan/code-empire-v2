@@ -89,7 +89,7 @@ export default function RegisterPage() {
   const input = (
     key: "name" | "phone" | "email" | "age",
     label: string,
-    type = "text",
+    type: "text" | "tel" | "email" = "text",
   ) => (
     <Input
       fullWidth
