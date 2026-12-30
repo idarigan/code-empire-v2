@@ -243,8 +243,8 @@ export const journey: {
 
 export const numbers = {
   eyebrow: "در اعداد",
-  title: "امپراتوری در یک نگاه",
-  subtitle: "آنچه در این مسیر ساخته‌ایم.",
+  title: "امپراتوری تو یه نگاه",
+  subtitle: "چیزی که تو این مسیر ساختیم.",
   labels: {
     students: "دانش‌آموخته",
     mentors: "مربی",
