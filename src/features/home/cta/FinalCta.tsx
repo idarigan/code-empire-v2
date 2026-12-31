@@ -7,6 +7,7 @@
 import { useNavigate } from "react-router-dom";
 import {
   Badge,
+  BaleIcon,
   Button,
   Card,
   GradientRing,
@@ -64,6 +65,17 @@ export function FinalCta() {
                 leftIcon={<MailIcon className="h-4 w-4" />}
               >
                 {cta.secondary}
+              </Button>
+              <Button
+                as="a"
+                href={contactInfo.bale}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="outline"
+                size="lg"
+                leftIcon={<BaleIcon className="h-4 w-4" />}
+              >
+                {cta.bale}
               </Button>
             </div>
           </div>

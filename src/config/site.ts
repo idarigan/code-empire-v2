@@ -37,6 +37,7 @@ export const contactInfo = {
   phoneAlt: "021-98450033",
   email: "info@codeempire.ir",
   telegram: "https://t.me/codeempire_support",
+  bale: "https://ble.ir/codeempire_support",
   address:
     "تهران، پونک، خیابان اشرفی اصفهانی، خیابان فلاح زاده، همیلا سنتر، طبقه 16",
   hoursRows,

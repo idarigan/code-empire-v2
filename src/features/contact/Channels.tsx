@@ -5,7 +5,7 @@
  */
 
 import type { ReactNode } from "react";
-import { Button, ClockIcon, MailIcon } from "dara-ui";
+import { BaleIcon, Button, ClockIcon, MailIcon } from "dara-ui";
 import { PhoneIcon, SendIcon, SimCardIcon } from "@/components/icons";
 import { contactInfo } from "@/config/site";
 import { channels } from "@/content/contact";
@@ -95,16 +95,29 @@ export function Channels() {
         glow="accent"
         delay={160}
         actions={
-          <Button
-            as="a"
-            href={contactInfo.telegram}
-            target="_blank"
-            rel="noopener noreferrer"
-            size="sm"
-            variant="accent"
-          >
-            {channels.telegram.action}
-          </Button>
+          <>
+            <Button
+              as="a"
+              href={contactInfo.telegram}
+              target="_blank"
+              rel="noopener noreferrer"
+              size="sm"
+              variant="accent"
+            >
+              {channels.telegram.action}
+            </Button>
+            <Button
+              as="a"
+              href={contactInfo.bale}
+              target="_blank"
+              rel="noopener noreferrer"
+              size="sm"
+              variant="outline"
+              leftIcon={<BaleIcon className="h-4 w-4" />}
+            >
+              پشتیبانی بله
+            </Button>
+          </>
         }
       >
         <Value>@codeempire_support</Value>
