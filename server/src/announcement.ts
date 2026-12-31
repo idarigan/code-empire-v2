@@ -67,6 +67,7 @@ export async function announcements(
     actionLabel: field("actionLabel", 40),
     href,
     image,
+    modal: field("modal") === "1",
   });
 
   await db
