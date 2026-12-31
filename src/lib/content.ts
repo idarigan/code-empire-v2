@@ -29,6 +29,7 @@ export interface Announcement {
   href: string;
   image: string;
   expires: number;
+  modal?: boolean;
 }
 
 export let announcement: Announcement | null = null;

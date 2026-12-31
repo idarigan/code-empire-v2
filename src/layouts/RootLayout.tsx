@@ -32,6 +32,7 @@ export function RootLayout() {
           image={announcement.image || undefined}
           href={announcement.href}
           actionLabel={announcement.actionLabel}
+          welcomeModal={announcement.modal}
         />
       )}
       <SiteNavbar />

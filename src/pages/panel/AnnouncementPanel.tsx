@@ -5,8 +5,7 @@
  */
 
 import { useEffect, useState } from "react";
-import type { ComponentProps } from "react";
-import { AnnouncementBanner, Button, Card, Input, useToast } from "dara-ui";
+import { AnnouncementBanner, Button, Card, Input, Switch, useToast } from "dara-ui";
 import { api, upload } from "@/lib/api";
 
 const empty = {
@@ -17,6 +16,7 @@ const empty = {
   href: "",
   image: "",
   expires: "",
+  modal: "",
 };
 
 const toLocal = (time: number) =>
@@ -31,14 +31,16 @@ export default function AnnouncementPanel() {
   useEffect(() => {
     api<(typeof empty & { expires: number }) | null>("/announcement")
       .then((data) => {
-        if (data) setForm({ ...data, expires: toLocal(data.expires) });
+        if (data) {
+          setForm({
+            ...data,
+            expires: toLocal(data.expires),
+            modal: data.modal ? "1" : "",
+          });
+        }
       })
       .catch(() => toast.error("اطلاعیه دریافت نشد"));
   }, []);
-
-  // ============================================
-  // Actions
-  // ============================================
 
   const set = (key: keyof typeof empty, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -65,15 +67,11 @@ export default function AnnouncementPanel() {
     }
   };
 
-  // ============================================
-  // View
-  // ============================================
-
   const text = (key: keyof typeof empty, label: string, type = "text") => (
     <Input
       fullWidth
       dir={key === "href" || key === "expires" ? "ltr" : "rtl"}
-      type={type as ComponentProps<typeof Input>["type"]}
+      type={type}
       label={label}
       value={form[key]}
       onChange={(e) => set(key, e.target.value)}
@@ -105,6 +103,13 @@ export default function AnnouncementPanel() {
       {text("actionLabel", "متن دکمه (اختیاری)")}
       {text("href", "پیوند دکمه (https:// یا /courses)")}
       {text("expires", "زمان پایان", "datetime-local")}
+
+      <Switch
+        label="نمایش پنجره در اولین بازدید"
+        checked={form.modal === "1"}
+        onCheckedChange={(checked) => set("modal", checked ? "1" : "")}
+        glow
+      />
 
       <label className="cursor-pointer text-sm text-[var(--color-primary)]">
         تصویر پس‌زمینه (اختیاری)
