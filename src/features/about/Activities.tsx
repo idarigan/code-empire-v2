@@ -56,7 +56,7 @@ export function Activities() {
         subtitle={activities.subtitle}
       />
 
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-5">
         {activities.items.map((item, i) => {
           const Icon = icons[item.id];
           const tone = tones[i];
