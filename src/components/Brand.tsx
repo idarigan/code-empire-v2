@@ -11,12 +11,13 @@ export function Brand({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "text-gradient-primary font-heading text-lg font-bold tracking-tight",
+        "inline-flex min-h-11 items-center gap-2 font-heading text-lg font-bold tracking-tight",
         className,
       )}
       dir="ltr"
     >
-      {siteMeta.brand}
+      <span className="text-gradient-primary mt-1">{siteMeta.brand}</span>
+      <img src="/favicon.ico" alt="" className="h-8 w-8 shrink-0" />
     </span>
   );
 }
