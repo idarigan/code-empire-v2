@@ -17,7 +17,6 @@ import {
 import { Section } from "@/components/Section";
 import { SectionHeader } from "@/components/SectionHeader";
 import { activities } from "@/content/about";
-import { cn } from "@/lib/cn";
 import { formatIndex } from "@/lib/format";
 
 // ============================================
@@ -39,13 +38,6 @@ const tones = [
   "primary",
   "secondary",
 ] as const;
-const spans = [
-  "lg:col-span-2",
-  "lg:col-span-2",
-  "lg:col-span-2",
-  "lg:col-span-3",
-  "lg:col-span-3",
-];
 
 export function Activities() {
   return (
@@ -56,7 +48,7 @@ export function Activities() {
         subtitle={activities.subtitle}
       />
 
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-5 md:grid-cols-2">
         {activities.items.map((item, i) => {
           const Icon = icons[item.id];
           const tone = tones[i];
@@ -66,7 +58,7 @@ export function Activities() {
               key={item.id}
               animation="fade-up"
               delay={i * 70}
-              className={cn("h-full", spans[i])}
+              className="h-full"
             >
               <Card glow="primary" float className="relative h-full">
                 <span
