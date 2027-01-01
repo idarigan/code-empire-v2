@@ -16,7 +16,7 @@ import {
 import { MapPinIcon, SendIcon } from "@/components/icons";
 import { contactInfo, socialLinks } from "@/config/site";
 import { side } from "@/content/contact";
-import { buildMapsEmbedUrl, buildMapsUrl } from "@/lib/contact";
+import { mapEmbedUrl, mapUrl } from "@/lib/contact";
 
 // ============================================
 // Config
@@ -40,7 +40,7 @@ function LocationCard() {
       <div className="h-48 overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border-secondary)] bg-[var(--color-bg-tertiary)]/60">
         <iframe
           title={side.location.mapTitle}
-          src={buildMapsEmbedUrl(contactInfo.address)}
+          src={mapEmbedUrl}
           loading="lazy"
           allowFullScreen
           referrerPolicy="no-referrer-when-downgrade"
@@ -59,7 +59,7 @@ function LocationCard() {
 
       <Button
         as="a"
-        href={buildMapsUrl(contactInfo.address)}
+        href={mapUrl}
         target="_blank"
         rel="noopener noreferrer"
         variant="outline"
