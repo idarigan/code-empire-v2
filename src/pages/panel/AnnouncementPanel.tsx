@@ -4,8 +4,16 @@
  * Publish or remove the site banner.
  */
 
+import type { ComponentProps } from "react";
 import { useEffect, useState } from "react";
-import { AnnouncementBanner, Button, Card, Input, Switch, useToast } from "dara-ui";
+import {
+  AnnouncementBanner,
+  Button,
+  Card,
+  Input,
+  Switch,
+  useToast,
+} from "dara-ui";
 import { api, upload } from "@/lib/api";
 
 const empty = {
@@ -71,7 +79,7 @@ export default function AnnouncementPanel() {
     <Input
       fullWidth
       dir={key === "href" || key === "expires" ? "ltr" : "rtl"}
-      type={type}
+      type={type as ComponentProps<typeof Input>["type"]}
       label={label}
       value={form[key]}
       onChange={(e) => set(key, e.target.value)}
@@ -129,13 +137,22 @@ export default function AnnouncementPanel() {
         />
       </label>
       {form.image && (
-        <Button type="button" size="sm" variant="outline" onClick={() => set("image", "")}>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => set("image", "")}
+        >
           حذف تصویر
         </Button>
       )}
 
-      <Button type="button" variant="primary" onClick={save}>انتشار</Button>
-      <Button type="button" variant="danger" onClick={remove}>حذف اطلاعیه</Button>
+      <Button type="button" variant="primary" onClick={save}>
+        انتشار
+      </Button>
+      <Button type="button" variant="danger" onClick={remove}>
+        حذف اطلاعیه
+      </Button>
     </Card>
   );
 }
