@@ -7,13 +7,12 @@
 import { useNavigate } from "react-router-dom";
 import {
   Badge,
-  BaleIcon,
   Button,
   Card,
   GradientRing,
-  MailIcon,
   RocketIcon,
   ScrollReveal,
+  TelegramIcon,
 } from "dara-ui";
 import { Section } from "@/components/Section";
 import { contactInfo } from "@/config/site";
@@ -62,20 +61,9 @@ export function FinalCta() {
                 rel="noopener noreferrer"
                 variant="outline"
                 size="lg"
-                leftIcon={<MailIcon className="h-4 w-4" />}
+                leftIcon={<TelegramIcon className="h-4 w-4" />}
               >
                 {cta.secondary}
-              </Button>
-              <Button
-                as="a"
-                href={contactInfo.bale}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="outline"
-                size="lg"
-                leftIcon={<BaleIcon className="h-4 w-4" />}
-              >
-                {cta.bale}
               </Button>
             </div>
           </div>
